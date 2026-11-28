@@ -15,14 +15,15 @@ class ProfilFotografer extends Model
         'deskripsi_bio',
         'lokasi_domisili',
         'gaya_foto',
+        'jenis_layanan',
         'path_foto_profil',
-        'portofolio',
+        'path_portofolio',
     ];
 
     protected function casts(): array
     {
         return [
-            'portofolio' => 'array',
+            'path_portofolio' => 'array',
         ];
     }
 
