@@ -1,58 +1,123 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Panduan Instalasi & Menjalankan Website T4 Photo (Lokal)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dokumen ini berisi panduan lengkap untuk mengunduh, mengonfigurasi, dan menjalankan proyek **T4 Photo** di laptop lain menggunakan lingkungan pengembangan lokal (**Laragon** di Windows atau environment PHP lainnya).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Prasyarat Perangkat Lunak
+Pastikan laptop tujuan sudah terinstal perangkat lunak berikut:
+* **Laragon** (disarankan) atau XAMPP / Herd
+* **PHP >= 8.3** (Proyek dikembangkan dengan PHP 8.5)
+* **Composer** (Manajer paket PHP)
+* **Node.js & NPM** (Untuk kompilasi aset Tailwind CSS & Vite)
+* **MySQL / MariaDB** (Sudah termasuk di dalam Laragon)
+* **Git**
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 2. Langkah Instalasi Proyek
 
-## Learning Laravel
+### Langkah 1: Clone Repository dari GitHub
+Buka terminal (Git Bash, Command Prompt, atau PowerShell) di folder web server Anda (misalnya `D:\laragon\www` atau `C:\laragon\www`), lalu jalankan:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+git clone https://github.com/Chiruugi/T4-Photo.git t4-photo
+cd t4-photo
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+*(Opsional)* Jika ingin mengambil kode terbaru dari branch `backend`:
+```powershell
+git checkout backend
+```
 
-## Contributing
+### Langkah 2: Instal Dependensi PHP & JavaScript
+Jalankan perintah berikut secara berurutan di terminal proyek (`t4-photo`):
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```powershell
+composer install
+```
 
-## Code of Conduct
+Setelah selesai, instal paket Node.js dan *build* aset frontend (jalankan satu per satu jika menggunakan PowerShell):
+```powershell
+npm install
+npm run build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Langkah 3: Konfigurasi File `.env`
+1. Salin file `.env.example` menjadi `.env`:
+   ```powershell
+   copy .env.example .env
+   ```
+   *(Untuk pengguna Mac/Linux, gunakan `cp .env.example .env`)*.
 
-## Security Vulnerabilities
+2. Generate *Application Key* Laravel:
+   ```powershell
+   php artisan key:generate
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. Buka file `.env` menggunakan teks editor (VS Code), lalu sesuaikan pengaturan **Database** dan **Driver Lokal** seperti berikut:
+   ```env
+   APP_NAME="T4 Photo"
+   APP_URL=http://t4-photo.test
 
-## License
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=t4_photo
+   DB_USERNAME=root
+   DB_PASSWORD=
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   SESSION_DRIVER=file
+   CACHE_STORE=file
+   QUEUE_CONNECTION=sync
+   ```
+
+### Langkah 4: Buat Database & Jalankan Migrasi + Seeder
+1. Buka **Laragon** dan klik tombol **Start All** (pastikan Apache/Nginx dan MySQL berjalan).
+2. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`) atau HeidiSQL, lalu buat database baru bernama **`t4_photo`**.
+3. Kembali ke terminal proyek, lalu jalankan migrasi tabel beserta pengisian data awal (*seeder*):
+   ```powershell
+   php artisan migrate:fresh --seed
+   ```
+4. Buat tautan penyimpanan lokal (`storage link`) agar foto profil, portofolio, dan bukti pembayaran dapat tampil di browser:
+   ```powershell
+   php artisan storage:link
+   ```
+
+---
+
+## 3. Cara Menjalankan Website
+
+Anda dapat mengakses website melalui salah satu dari dua cara berikut:
+
+* **Cara 1 — Menggunakan Virtual Host Laragon (Direkomendasikan):**
+  Klik **Reload** pada aplikasi Laragon (atau *Stop* lalu *Start All*), kemudian buka browser dan akses:
+  `http://t4-photo.test`
+
+* **Cara 2 — Menggunakan Server Bawaan Laravel:**
+  Jalankan perintah berikut di terminal proyek:
+  ```powershell
+  php artisan serve
+  ```
+  Lalu buka browser dan akses `http://127.0.0.1:8000`.
+
+---
+
+## 4. Akun Uji Coba Bawaan (Hasil Seeder)
+
+Setelah menjalankan `php artisan migrate:fresh --seed`, Anda dapat langsung masuk menggunakan akun berikut (semua password: **`password123`**):
+
+| Peran (Role) | Nama | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **Admin** | Admin T4 Photo | `admin@t4photo.com` | `password123` |
+| **Fotografer 1** | Dimas Pratama | `dimas@t4photo.com` | `password123` |
+| **Fotografer 2** | Nadia Maharani | `nadia@t4photo.com` | `password123` |
+| **Pelanggan** | Budi Santoso | `budi@gmail.com` | `password123` |
+
+---
+
+## 5. Mengatasi Masalah Umum (Troubleshooting)
+* **Gambar/Foto Tidak Muncul (Broken Image):** Pastikan perintah `php artisan storage:link` sudah dijalankan dan folder `public/storage` sudah terbentuk.
+* **Error `The token '&&' is not a valid statement separator`:** Terjadi pada PowerShell versi lama. Jalankan perintah terminal satu per satu (jangan digabung dengan `&&`).
+* **Error `SQLSTATE[HY000] [1049] Unknown database 't4_photo'`:** Pastikan Anda sudah membuat database kosong bernama `t4_photo` di phpMyAdmin sebelum menjalankan `php artisan migrate:fresh --seed`.
+* **Perubahan Rute/Tampilan Tidak Terbaca Setelah `git pull`:** Jalankan `php artisan optimize:clear` di terminal.
