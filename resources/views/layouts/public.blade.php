@@ -63,10 +63,11 @@
                   Profil Akun
                 </a>
               @elseif(auth()->user()->role === 'fotografer')
-                <a href="{{ route('fotografer.dashboard') }}" class="block px-4 py-2 text-xs hover:bg-linen">Dashboard</a>
-                <a href="{{ route('fotografer.profil.edit') }}" class="block px-4 py-2 text-xs hover:bg-linen">Profil &amp; Portofolio</a>
-                <a href="{{ route('fotografer.paket.index') }}" class="block px-4 py-2 text-xs hover:bg-linen">Paket Layanan</a>
-                <a href="{{ route('fotografer.pemesanan.index') }}" class="block px-4 py-2 text-xs hover:bg-linen">Pesanan Masuk</a>
+                <a href="{{ route('fotografer.dashboard') }}" class="block px-4 py-2 text-xs hover:bg-linen">Riwayat Layanan</a>
+                <a href="{{ route('fotografer.pemesanan.index') }}" class="block px-4 py-2 text-xs hover:bg-linen">Permintaan &amp; Pesanan</a>
+                <a href="{{ route('fotografer.hasilpesan.index') }}" class="block px-4 py-2 text-xs hover:bg-linen">Pesanan &amp; hasil</a>
+                <a href="{{ route('fotografer.profil.edit') }}" class="block px-4 py-2 text-xs hover:bg-linen">Profil &amp; layanan</a>
+                
               @elseif(auth()->user()->role === 'admin')
                 <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-xs hover:bg-linen">Dashboard</a>
                 <a href="{{ route('admin.users.index') }}" class="block px-4 py-2 text-xs hover:bg-linen">Kelola Pengguna</a>
@@ -75,10 +76,6 @@
               @endif
 
               <div class="my-1 border-t border-line"></div>
-
-              @if(auth()->user()->role !== 'pelanggan')
-                <a href="{{ route('profile.edit') }}" class="block px-4 py-2 text-xs hover:bg-linen">Profil Akun</a>
-              @endif
 
               <form method="POST" action="{{ route('logout') }}">
                 @csrf

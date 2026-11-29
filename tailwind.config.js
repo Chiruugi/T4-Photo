@@ -12,6 +12,7 @@ export default {
         extend: {
             colors: {
                 ink:    '#292D26',
+                night:  '#20251D',
                 olive:  '#555D4E',
                 moss:   '#515E43',
                 sand:   '#A19680',

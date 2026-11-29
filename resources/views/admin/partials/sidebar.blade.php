@@ -1,6 +1,6 @@
 <aside class="flex flex-col bg-linen px-3 py-6 lg:sticky lg:top-0 lg:h-screen">
   <div class="px-3">
-    <a href="{{ route('admin.dashboard') }}" class="font-serif text-3xl text-olive">t4 photo.</a>
+    <a href="{{ route('home') }}" class="font-serif text-3xl text-olive">t4 photo.</a>
     <p class="mt-4 text-[10px] font-medium uppercase tracking-wide text-ink/80">Ruang admin</p>
   </div>
 

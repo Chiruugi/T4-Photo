@@ -83,7 +83,7 @@
       <div class="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         @forelse($fotografers as $fg)
           @php
-            $cover = is_array($fg->path_portofolio) && count($fg->path_portofolio) > 0 ? $fg->path_portofolio[0] : null;
+            $cover = $fg->portofolio_tersedia[0] ?? null;
           @endphp
           <article class="flex flex-col overflow-hidden rounded-lg border border-stone bg-white">
             <div class="aspect-[4/3] overflow-hidden bg-stone">
@@ -106,6 +106,11 @@
               <p class="mt-4 text-[11px] text-ink/70">
                 {{ collect([$fg->jenis_layanan, $fg->gaya_foto])->filter()->implode(' · ') ?: 'Fotografi' }}
               </p>
+              @if($fg->pengalaman)
+                <p class="mt-1.5 text-[10px] font-medium text-moss">
+                  {{ is_numeric($fg->pengalaman) ? 'Pengalaman ' . $fg->pengalaman . ' tahun' : $fg->pengalaman }}
+                </p>
+              @endif
               <div class="mt-3 flex flex-1 items-end justify-end border-t border-stone pt-6 text-[10px]">
                 <a href="{{ route('katalog.show', $fg->id) }}" class="hover:text-moss">Lihat profil ↗</a>
               </div>
