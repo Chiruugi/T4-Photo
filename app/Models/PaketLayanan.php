@@ -14,6 +14,7 @@ class PaketLayanan extends Model
         'fotografer_id',
         'nama_paket',
         'harga',
+        'persentase_dp',
         'durasi_jam',
         'jumlah_foto_edit',
         'deskripsi',
@@ -24,6 +25,9 @@ class PaketLayanan extends Model
     {
         return [
             'harga' => 'decimal:2',
+            'persentase_dp' => 'integer',
+            'durasi_jam' => 'integer',
+            'jumlah_foto_edit' => 'integer',
         ];
     }
 
@@ -36,4 +40,13 @@ class PaketLayanan extends Model
     {
         return $this->hasMany(Pemesanan::class, 'paket_id');
     }
+
+    public function getNominalDpAttribute(): float
+    {
+        return round($this->harga * ($this->persentase_dp / 100));
+    }
+
+    public const DP_MIN = 10;
+    public const DP_MAX = 50;
+    public const DP_LANGKAH = 5;
 }

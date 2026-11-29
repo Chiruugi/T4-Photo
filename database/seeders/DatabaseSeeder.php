@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // 2. Akun Fotografer 1 + Profil + Paket Layanan
+        // 2. Akun Fotografer 1 (Spesialisasi: Wisuda)
         $userFotografer1 = User::create([
             'nama' => 'Dimas Pratama',
             'email' => 'dimas@t4photo.com',
@@ -36,34 +36,37 @@ class DatabaseSeeder extends Seeder
 
         $profil1 = ProfilFotografer::create([
             'user_id' => $userFotografer1->id,
-            'deskripsi_bio' => 'Fotografer profesional spesialisasi wisuda, prewedding, dan potret outdoor dengan gaya natural dan cinematic.',
+            'deskripsi_bio' => 'Fotografer profesional spesialisasi wisuda dan potret outdoor dengan gaya natural dan cinematic.',
             'lokasi_domisili' => 'Depok & Jakarta Selatan',
-            'gaya_foto' => 'Wisuda & Prewedding',
+            'gaya_foto' => 'Natural & Cinematic',
+            'jenis_layanan' => 'Wisuda',
             'path_foto_profil' => null,
-            'portofolio' => [],
+            'path_portofolio' => [],
         ]);
 
         $paket1 = PaketLayanan::create([
             'fotografer_id' => $profil1->id,
             'nama_paket' => 'Paket Wisuda Personal',
             'harga' => 450000,
+            'persentase_dp' => 50,
             'durasi_jam' => 2,
             'jumlah_foto_edit' => 25,
-            'deskripsi' => 'Sesi foto outdoor area kampus, 25 foto edit tone natural, seluruh file mentah (raw/jpg) dikirim via Google Drive.',
+            'deskripsi' => 'Sesi foto outdoor area kampus, 25 foto edit tone natural, seluruh file via Google Drive.',
             'status_paket' => 'aktif',
         ]);
 
         PaketLayanan::create([
             'fotografer_id' => $profil1->id,
-            'nama_paket' => 'Paket Prewedding Casual',
-            'harga' => 1200000,
-            'durasi_jam' => 4,
-            'jumlah_foto_edit' => 60,
-            'deskripsi' => 'Maksimal 2 lokasi di area Jabodetabek, 2 konsep kostum, 60 foto retouch high-res, semua file via Google Drive.',
+            'nama_paket' => 'Paket Wisuda Grup & Keluarga',
+            'harga' => 850000,
+            'persentase_dp' => 40,
+            'durasi_jam' => 3,
+            'jumlah_foto_edit' => 50,
+            'deskripsi' => 'Sesi foto wisuda bersama keluarga/teman (maksimal 8 orang), 50 foto retouch high-res.',
             'status_paket' => 'aktif',
         ]);
 
-        // 3. Akun Fotografer 2 + Profil + Paket Layanan
+        // 3. Akun Fotografer 2 (Spesialisasi: Acara Keluarga)
         $userFotografer2 = User::create([
             'nama' => 'Nadia Maharani',
             'email' => 'nadia@t4photo.com',
@@ -75,17 +78,19 @@ class DatabaseSeeder extends Seeder
 
         $profil2 = ProfilFotografer::create([
             'user_id' => $userFotografer2->id,
-            'deskripsi_bio' => 'Berpengalaman menangani dokumentasi acara keluarga, lamaran (engagement), dan foto produk katalog UMKM.',
+            'deskripsi_bio' => 'Berpengalaman menangani dokumentasi acara keluarga, lamaran (engagement), dan ulang tahun.',
             'lokasi_domisili' => 'Bekasi & Jakarta Timur',
-            'gaya_foto' => 'Acara Keluarga & Lamaran',
+            'gaya_foto' => 'Warm & Candid',
+            'jenis_layanan' => 'Acara Keluarga',
             'path_foto_profil' => null,
-            'portofolio' => [],
+            'path_portofolio' => [],
         ]);
 
         PaketLayanan::create([
             'fotografer_id' => $profil2->id,
             'nama_paket' => 'Paket Dokumentasi Lamaran',
             'harga' => 850000,
+            'persentase_dp' => 50,
             'durasi_jam' => 3,
             'jumlah_foto_edit' => 50,
             'deskripsi' => 'Liputan penuh acara lamaran/engagement, 50 foto pilihan edit, seluruh dokumentasi via Google Drive.',
@@ -96,6 +101,7 @@ class DatabaseSeeder extends Seeder
             'fotografer_id' => $profil2->id,
             'nama_paket' => 'Paket Foto Keluarga Mini',
             'harga' => 550000,
+            'persentase_dp' => 30,
             'durasi_jam' => 2,
             'jumlah_foto_edit' => 30,
             'deskripsi' => 'Sesi foto keluarga di taman atau rumah (maksimal 8 orang), 30 foto edit warna hangat.',
@@ -112,23 +118,24 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // 5. Contoh 1 Pemesanan Aktif (DP Sudah Terverifikasi) untuk Uji Coba Alur
+        // 5. Contoh 1 Pemesanan Aktif (DP Sudah Terverifikasi)
         $pemesanan = Pemesanan::create([
             'pelanggan_id' => $pelanggan->id,
             'fotografer_id' => $userFotografer1->id,
             'paket_id' => $paket1->id,
-            'waktu_pelaksanaan' => now()->addDays(5)->setTime(9, 0),
+            'tanggal_pelaksanaan' => now()->addDays(5)->setTime(9, 0),
             'lokasi_rencana' => 'Rektorat Universitas Gunadarma Kampus D, Depok',
             'status_booking' => 'aktif',
             'nomor_invoice' => 'INV-2026-00001',
             'total_harga' => 450000,
+            'persentase_dp' => 50,
             'total_dp' => 225000,
             'pelunasan' => 225000,
             'tanggal_pemesanan' => now(),
             'status_invoice' => 'dp',
             'link_hasil' => null,
             'catatan' => 'Foto wisuda bersama kedua orang tua dan teman kampus.',
-            'alasan_tolak' => null,
+            'alasan_penolakan' => null,
         ]);
 
         TransaksiPembayaran::create([
