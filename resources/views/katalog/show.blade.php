@@ -1,183 +1,137 @@
-<x-publik-layout :title="$profil->user->nama">
+@extends('layouts.public')
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+@section('title', $fotografer->user->nama . ' — Fotografer T4 Photo')
+@section('header_class', 'border-b border-stone bg-paper')
 
-        {{-- Breadcrumb --}}
-        <nav class="text-sm text-gray-400 mb-6">
-            <a href="{{ route('katalog.index') }}" class="hover:text-amber-800">Katalog</a>
-            <span class="mx-2">/</span>
-            <span class="text-gray-700">{{ $profil->user->nama }}</span>
-        </nav>
+@section('content')
+<main>
+  <!-- ============ PROFIL ============ -->
+  <section class="mx-auto max-w-[1120px] px-6 pb-14 pt-14">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
+      <div class="h-24 w-24 shrink-0 overflow-hidden rounded-full bg-stone">
+        @if($fotografer->path_foto_profil)
+          <img src="{{ asset('storage/' . $fotografer->path_foto_profil) }}"
+               alt="Foto {{ $fotografer->user->nama }}"
+               class="h-full w-full object-cover" />
+        @else
+          <div class="grid h-full w-full place-items-center bg-wheat font-serif text-2xl text-ink">
+            {{ strtoupper(substr($fotografer->user->nama, 0, 1)) }}
+          </div>
+        @endif
+      </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-            {{-- =========== KOLOM KIRI: Profil =========== --}}
-            <div class="lg:col-span-1 space-y-6">
-
-                {{-- Kartu Profil --}}
-                <div class="bg-white border border-[#F5EFE6] rounded-2xl overflow-hidden shadow-sm">
-                    {{-- Foto Profil --}}
-                    <div class="aspect-square bg-[#F5EFE6]">
-                        @if($profil->path_foto_profil)
-                            <img src="{{ Storage::url($profil->path_foto_profil) }}"
-                                 alt="Foto {{ $profil->user->nama }}"
-                                 class="w-full h-full object-cover">
-                        @else
-                            <div class="w-full h-full flex items-center justify-center text-7xl text-amber-200">
-                                📷
-                            </div>
-                        @endif
-                    </div>
-
-                    <div class="p-5">
-                        <h1 class="text-xl font-bold text-gray-900">{{ $profil->user->nama }}</h1>
-
-                        <span class="inline-block mt-1 bg-amber-50 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full">
-                            {{ $profil->jenis_layanan }}
-                        </span>
-
-                        @if($profil->lokasi_domisili)
-                            <p class="mt-3 text-sm text-gray-500 flex items-center gap-1.5">
-                                <span>📍</span> {{ $profil->lokasi_domisili }}
-                            </p>
-                        @endif
-
-                        @if($profil->gaya_foto)
-                            <p class="mt-2 text-sm text-gray-500">
-                                <span class="font-medium text-gray-700">Gaya Foto:</span> {{ $profil->gaya_foto }}
-                            </p>
-                        @endif
-
-                        @if($profil->deskripsi_bio)
-                            <p class="mt-4 text-sm text-gray-600 leading-relaxed">{{ $profil->deskripsi_bio }}</p>
-                        @endif
-                    </div>
-                </div>
-
-            </div>
-
-            {{-- =========== KOLOM KANAN: Portofolio & Paket =========== --}}
-            <div class="lg:col-span-2 space-y-8">
-
-                {{-- Galeri Portofolio --}}
-                @if($profil->path_portofolio && count($profil->path_portofolio) > 0)
-                    <section>
-                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Portofolio</h2>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                            @foreach($profil->path_portofolio as $foto)
-                                <div class="aspect-square rounded-xl overflow-hidden bg-[#F5EFE6]">
-                                    <img src="{{ Storage::url($foto) }}"
-                                         alt="Portofolio"
-                                         class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
-                                </div>
-                            @endforeach
-                        </div>
-                    </section>
-                @endif
-
-                {{-- Daftar Paket --}}
-                <section>
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Paket Layanan</h2>
-
-                    @if($profil->paketLayanan->isEmpty())
-                        <p class="text-sm text-gray-400">Belum ada paket aktif saat ini.</p>
-                    @else
-                        <div class="space-y-4">
-                            @foreach($profil->paketLayanan as $paket)
-                                <div class="bg-white border border-[#F5EFE6] rounded-2xl p-5 shadow-sm hover:border-amber-200 transition-colors">
-                                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-
-                                        {{-- Info Paket --}}
-                                        <div class="flex-1">
-                                            <h3 class="font-semibold text-gray-900">{{ $paket->nama_paket }}</h3>
-                                            <p class="mt-1 text-sm text-gray-500 leading-relaxed">{{ $paket->deskripsi }}</p>
-
-                                            <div class="mt-3 flex flex-wrap gap-3 text-xs text-gray-500">
-                                                <span class="flex items-center gap-1">
-                                                    ⏱ {{ $paket->durasi_jam }} jam sesi
-                                                </span>
-                                                <span class="flex items-center gap-1">
-                                                    🖼 {{ $paket->jumlah_foto_edit }} foto edit
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        {{-- Harga & Aksi --}}
-                                        <div class="sm:text-right shrink-0">
-                                            <p class="text-xl font-bold text-amber-800">
-                                                Rp {{ number_format($paket->harga, 0, ',', '.') }}
-                                            </p>
-                                            <p class="text-xs text-gray-400 mt-0.5">
-                                                DP {{ $paket->persentase_dp }}%
-                                                (Rp {{ number_format($paket->nominal_dp, 0, ',', '.') }})
-                                            </p>
-
-                                            @auth
-                                                @if(auth()->user()->role === 'pelanggan')
-                                                    <a href="{{ route('pelanggan.pemesanan.create', $paket->id) }}"
-                                                       class="mt-3 inline-block bg-amber-800 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-amber-900 transition-colors">
-                                                        Pesan Sekarang
-                                                    </a>
-                                                @endif
-                                            @else
-                                                <button type="button"
-                                                        onclick="bukaModalAuth()"
-                                                        class="mt-3 inline-block bg-amber-800 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-amber-900 transition-colors">
-                                                    Pesan Sekarang
-                                                </button>
-                                            @endauth
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </section>
-
-            </div>
-        </div>
-
+      <div>
+        <h1 class="font-serif text-3xl md:text-4xl">{{ $fotografer->user->nama }}</h1>
+        <ul class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/70">
+          <li>{{ $fotografer->lokasi_domisili }}</li>
+          @if($fotografer->jenis_layanan)
+            <li aria-hidden="true">·</li>
+            <li>{{ $fotografer->jenis_layanan }}</li>
+          @endif
+          @if($fotografer->gaya_foto)
+            <li aria-hidden="true">·</li>
+            <li>{{ $fotografer->gaya_foto }}</li>
+          @endif
+        </ul>
+        <p class="mt-4 max-w-xl text-[11px] leading-relaxed text-ink/80">
+          {{ $fotografer->deskripsi_bio ?: 'Fotografer terverifikasi di T4 Photo yang siap mengabadikan setiap momen spesial Anda.' }}
+        </p>
+      </div>
     </div>
 
-    @guest
-        <div id="modal-auth"
-             class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
-             onclick="if (event.target === this) tutupModalAuth()">
-            <div class="bg-white border border-[#F5EFE6] rounded-2xl shadow-lg max-w-sm w-full p-6 space-y-4">
-                <div class="flex items-start justify-between">
-                    <div>
-                        <h3 class="text-lg font-semibold text-gray-900">Masuk atau Daftar</h3>
-                        <p class="text-sm text-gray-500 mt-1">
-                            Silakan masuk atau buat akun pelanggan untuk melanjutkan reservasi.
-                        </p>
-                    </div>
-                    <button type="button" onclick="tutupModalAuth()"
-                            class="text-gray-400 hover:text-gray-600 text-lg leading-none">
-                        &times;
-                    </button>
-                </div>
+    <!-- Portofolio -->
+    <h2 class="mt-14 font-serif text-2xl">Portofolio</h2>
+    @php
+      $portofolio = is_array($fotografer->portofolio) ? $fotografer->portofolio : [];
+    @endphp
 
-                <div class="flex flex-col gap-2.5 pt-2">
-                    <a href="{{ route('login') }}"
-                       class="w-full text-center bg-amber-800 text-white text-sm font-medium py-2.5 rounded-lg hover:bg-amber-900 transition-colors">
-                        Masuk
-                    </a>
-                    <a href="{{ route('register') }}"
-                       class="w-full text-center border border-amber-800 text-amber-800 text-sm font-medium py-2.5 rounded-lg hover:bg-[#FAF8F5] transition-colors">
-                        Daftar Akun Pelanggan
-                    </a>
-                </div>
+    @if(count($portofolio) > 0)
+      <div class="mt-4 grid gap-4 sm:grid-cols-4">
+        @foreach($portofolio as $foto)
+          <div class="{{ $loop->first ? 'aspect-[16/9] sm:col-span-2' : 'aspect-[4/3]' }} overflow-hidden rounded-lg bg-stone sm:aspect-auto sm:h-[220px]">
+            <img src="{{ asset('storage/' . $foto) }}"
+                 alt="Portofolio {{ $fotografer->user->nama }}"
+                 class="h-full w-full object-cover transition duration-300 hover:scale-105" />
+          </div>
+        @endforeach
+      </div>
+    @else
+      <div class="mt-4 rounded-lg border border-stone bg-white p-6 text-xs text-ink/70">
+        Fotografer ini belum mengunggah foto portofolio.
+      </div>
+    @endif
+  </section>
+
+  <!-- ============ PAKET ============ -->
+  <section class="bg-linen">
+    <div class="mx-auto max-w-[1120px] px-6 py-12">
+      <h2 class="font-serif text-3xl">Pilih paket Anda</h2>
+
+      <div class="mt-12 grid gap-6 lg:grid-cols-2">
+        @forelse($fotografer->paketLayanan as $paket)
+          @php
+            $isHighlight = $loop->even || stripos($paket->nama_paket, 'premium') !== false;
+            $persenDp = $paket->persentase_dp ?? 50;
+          @endphp
+
+          <article class="flex flex-col overflow-hidden rounded-lg border border-stone bg-white sm:flex-row">
+            <div class="relative h-40 shrink-0 {{ $isHighlight ? 'bg-forest' : 'bg-stone' }} sm:h-auto sm:w-28">
+              <p class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest/70 to-transparent px-3 pb-3 pt-8 text-[8px] uppercase leading-snug text-white">
+                {!! $isHighlight ? 'CERITA LENGKAP,<br />TANPA TERLEWAT' : 'UNTUK MOMEN<br />PERSONAL' !!}
+              </p>
             </div>
-        </div>
 
-        <script>
-            function bukaModalAuth() {
-                document.getElementById('modal-auth').classList.remove('hidden');
-            }
-            function tutupModalAuth() {
-                document.getElementById('modal-auth').classList.add('hidden');
-            }
-        </script>
-    @endguest
+            <div class="flex flex-1 flex-col p-5">
+              <h3 class="font-serif text-xl">{{ $paket->nama_paket }}</h3>
+              <p class="mt-3 font-serif text-xl text-moss">Rp{{ number_format($paket->harga, 0, ',', '.') }}</p>
+              <p class="mt-3 text-[11px] leading-relaxed text-ink/70">
+                {{ $paket->deskripsi }}
+              </p>
 
-</x-publik-layout>
+              <ul class="mt-4 space-y-2 border-t border-fog pt-4 text-[11px]">
+                <li class="flex items-center gap-2"><span aria-hidden="true">✓</span> {{ $paket->durasi_jam }} jam pemotretan</li>
+                <li class="flex items-center gap-2"><span aria-hidden="true">✓</span> {{ $paket->jumlah_foto_edit }} foto hasil edit</li>
+                <li class="flex items-center gap-2"><span aria-hidden="true">✓</span> DP {{ $persenDp }}% (Pelunasan {{ 100 - $persenDp }}%)</li>
+              </ul>
+
+              @if(auth()->check() && auth()->user()->role !== 'pelanggan')
+                <span class="mt-6 flex items-center justify-between rounded-md bg-stone px-4 py-3 text-xs text-ink/60">
+                  <span>Login sebagai Pelanggan untuk memesan</span>
+                </span>
+              @else
+                <a href="{{ route('pelanggan.pemesanan.create', $paket->id) }}"
+                   class="mt-6 flex items-center justify-between rounded-md bg-olive px-4 py-3 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2">
+                  <span>Pilih {{ $paket->nama_paket }}</span><span aria-hidden="true">→</span>
+                </a>
+              @endif
+            </div>
+          </article>
+        @empty
+          <div class="col-span-full rounded-lg border border-stone bg-white p-6 text-xs text-ink/70">
+            Fotografer ini belum memiliki paket layanan yang aktif.
+          </div>
+        @endforelse
+      </div>
+
+      <p class="mt-3 text-[10px] text-ink/70">
+        {{ $fotografer->paketLayanan->count() }} pilihan paket tersedia untuk cerita Anda. Harga final disepakati bersama fotografer.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ SEBELUM MENGAJUKAN ============ -->
+  <section class="mx-auto max-w-[1120px] px-6 py-12">
+    <div class="grid gap-8 md:grid-cols-2">
+      <div>
+        <h2 class="font-serif text-2xl">Sebelum mengajukan</h2>
+        <p class="mt-5 text-[11px] text-ink/80">Permintaan belum mengikat sampai DP diverifikasi admin.</p>
+      </div>
+      <ol class="space-y-1.5 text-[11px] text-ink/80">
+        <li class="flex gap-3"><span class="text-ink/60">01</span> Kirim permintaan, lalu sepakati jadwal dan detail melalui WhatsApp.</li>
+        <li class="flex gap-3"><span class="text-ink/60">02</span> Setelah sesi, hasil diperiksa sebelum tagihan pelunasan.</li>
+        <li class="flex gap-3"><span class="text-ink/60">03</span> Hasil dikirim oleh admin setelah pelunasan terverifikasi.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+@endsection

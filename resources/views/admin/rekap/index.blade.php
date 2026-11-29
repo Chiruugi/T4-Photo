@@ -1,195 +1,179 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold text-gray-800">Rekap Transaksi & Pendapatan</h2>
-    </x-slot>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rekap transaksi — Ruang Admin T4 Photo</title>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet" />
 
-            @if(session('success'))
-                <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm">
-                    {{ session('success') }}
-                </div>
-            @endif
-            @if($errors->any())
-                <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
-                    {{ $errors->first() }}
-                </div>
-            @endif
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-            <form method="GET" action="{{ route('admin.rekap.index') }}"
-                  class="bg-white border border-[#F5EFE6] rounded-xl p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Tanggal Mulai</label>
-                    <input type="date" name="tanggal_mulai" value="{{ request('tanggal_mulai') }}"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Tanggal Selesai</label>
-                    <input type="date" name="tanggal_selesai" value="{{ request('tanggal_selesai') }}"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Fotografer</label>
-                    <select name="fotografer_id"
-                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
-                        <option value="">Semua Fotografer</option>
-                        @foreach($fotograferList as $fg)
-                            <option value="{{ $fg->id }}" {{ request('fotografer_id') == $fg->id ? 'selected' : '' }}>
-                                {{ $fg->nama }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Status Invoice</label>
-                    <select name="status_invoice"
-                            class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
-                        <option value="">DP & Lunas</option>
-                        <option value="dp" {{ request('status_invoice') === 'dp' ? 'selected' : '' }}>DP</option>
-                        <option value="lunas" {{ request('status_invoice') === 'lunas' ? 'selected' : '' }}>Lunas</option>
-                    </select>
-                </div>
-                <div class="flex gap-2">
-                    <button type="submit"
-                            class="flex-1 bg-amber-800 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-amber-900 transition-colors">
-                        Tampilkan
-                    </button>
-                    @if(request()->hasAny(['tanggal_mulai', 'tanggal_selesai', 'fotografer_id', 'status_invoice']))
-                        <a href="{{ route('admin.rekap.index') }}"
-                           class="px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-500 hover:bg-gray-50">
-                            Reset
-                        </a>
-                    @endif
-                </div>
-            </form>
+<body class="bg-paper font-sans text-ink antialiased">
+<div class="lg:grid lg:min-h-screen lg:grid-cols-[213px_1fr]">
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white border border-[#F5EFE6] rounded-xl p-5 shadow-sm">
-                    <p class="text-xs text-gray-400">Total DP Terverifikasi</p>
-                    <p class="text-2xl font-bold text-gray-900 mt-1">
-                        Rp {{ number_format($totalDpTerverifikasi, 0, ',', '.') }}
-                    </p>
-                </div>
-                <div class="bg-white border border-[#F5EFE6] rounded-xl p-5 shadow-sm">
-                    <p class="text-xs text-gray-400">Total Pelunasan Terverifikasi</p>
-                    <p class="text-2xl font-bold text-gray-900 mt-1">
-                        Rp {{ number_format($totalPelunasanTerverifikasi, 0, ',', '.') }}
-                    </p>
-                </div>
-                <div class="bg-[#FAF8F5] border border-[#F5EFE6] rounded-xl p-5 shadow-sm">
-                    <p class="text-xs text-gray-500">Total Pendapatan Keseluruhan</p>
-                    <p class="text-2xl font-bold text-amber-800 mt-1">
-                        Rp {{ number_format($totalPendapatan, 0, ',', '.') }}
-                    </p>
-                </div>
-            </div>
+  @include('admin.partials.sidebar')
 
-            @if(!empty($subtotalPerFotografer))
-                <div class="bg-white border border-[#F5EFE6] rounded-2xl shadow-sm overflow-hidden">
-                    <div class="bg-[#FAF8F5] px-5 py-3 border-b border-[#F5EFE6]">
-                        <h3 class="font-semibold text-gray-800 text-sm">Subtotal per Fotografer</h3>
-                    </div>
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-[#FAF8F5] border-b border-[#F5EFE6]">
-                            <tr>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Fotografer</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Jumlah Pesanan</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Total DP</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Total Pelunasan</th>
-                                <th class="px-5 py-3 text-right font-medium text-gray-500">Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[#F5EFE6]">
-                            @foreach($subtotalPerFotografer as $row)
-                                <tr>
-                                    <td class="px-5 py-3 font-medium text-gray-800">{{ $row['nama'] }}</td>
-                                    <td class="px-5 py-3 text-gray-600">{{ $row['jumlah_pesanan'] }}</td>
-                                    <td class="px-5 py-3 text-gray-600">Rp {{ number_format($row['total_dp'], 0, ',', '.') }}</td>
-                                    <td class="px-5 py-3 text-gray-600">Rp {{ number_format($row['total_pelunasan'], 0, ',', '.') }}</td>
-                                    <td class="px-5 py-3 text-right font-semibold text-amber-800">
-                                        Rp {{ number_format($row['subtotal'], 0, ',', '.') }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-
-            <div class="bg-white border border-[#F5EFE6] rounded-2xl shadow-sm overflow-hidden">
-                <div class="bg-[#FAF8F5] px-5 py-3 border-b border-[#F5EFE6]">
-                    <h3 class="font-semibold text-gray-800 text-sm">Rincian Pemesanan Terverifikasi ({{ $pemesanans->count() }})</h3>
-                </div>
-                @if($pemesanans->isEmpty())
-                    <div class="px-5 py-12 text-center text-sm text-gray-400">Tidak ada data transaksi pada filter ini.</div>
-                @else
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-[#FAF8F5] border-b border-[#F5EFE6]">
-                            <tr>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Invoice</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Tanggal Sesi</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Pelanggan</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Fotografer</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Status</th>
-                                <th class="px-5 py-3 text-right font-medium text-gray-500">Total Masuk</th>
-                                <th class="px-5 py-3 text-right font-medium text-gray-500">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[#F5EFE6]">
-                            @foreach($pemesanans as $p)
-                                @php
-                                    $masuk = $p->transaksiPembayaran->sum('total_bayar');
-                                @endphp
-                                <tr class="hover:bg-[#FAF8F5]">
-                                    <td class="px-5 py-3 font-mono text-xs text-gray-500">{{ $p->nomor_invoice }}</td>
-                                    <td class="px-5 py-3 text-gray-600">
-                                        {{ $p->tanggal_pelaksanaan->format('d M Y, H:i') }} WIB
-                                    </td>
-                                    <td class="px-5 py-3 text-gray-800">{{ $p->pelanggan->nama }}</td>
-                                    <td class="px-5 py-3 text-gray-600">{{ $p->fotografer->nama }}</td>
-                                    <td class="px-5 py-3">
-                                        <span class="px-2 py-0.5 rounded-full text-xs font-medium
-                                            {{ $p->status_invoice === 'lunas' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800' }}">
-                                            {{ $p->status_invoice === 'lunas' ? 'Lunas' : 'DP' }}
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-3 text-right font-semibold text-gray-900">
-                                        Rp {{ number_format($masuk, 0, ',', '.') }}
-                                    </td>
-                                    <td class="px-5 py-3 text-right">
-                                        @if(in_array($p->status_booking, ['menunggu', 'aktif']))
-                                            <button type="button"
-                                                    onclick="document.getElementById('reschedule-{{ $p->id }}').classList.toggle('hidden')"
-                                                    class="text-xs font-medium text-amber-800 hover:underline">
-                                                Ubah Jadwal
-                                            </button>
-                                            <form id="reschedule-{{ $p->id }}"
-                                                  method="POST"
-                                                  action="{{ route('admin.pemesanan.reschedule', $p->id) }}"
-                                                  onsubmit="return confirm('Ubah jadwal pemotretan ini?')"
-                                                  class="hidden mt-2 flex items-center justify-end gap-2">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="datetime-local" name="tanggal_pelaksanaan"
-                                                       value="{{ $p->tanggal_pelaksanaan->format('Y-m-d\TH:i') }}"
-                                                       class="border border-gray-200 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300">
-                                                <button type="submit"
-                                                        class="bg-amber-800 text-white text-xs px-3 py-1 rounded-lg hover:bg-amber-900">
-                                                    Simpan
-                                                </button>
-                                            </form>
-                                        @else
-                                            <span class="text-xs text-gray-400">-</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
-
-        </div>
+  <!-- ============ KONTEN ============ -->
+  <main class="space-y-5 px-6 py-8 lg:px-8">
+    <div class="mb-9 flex items-center justify-between gap-4">
+      <h1 class="font-serif text-3xl">Rekap transaksi</h1>
     </div>
-</x-app-layout>
+
+    <!-- Statistik Pendapatan -->
+    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Statistik">
+      <div class="rounded-lg bg-olive p-4">
+        <p class="text-[10px] text-white/90">Total pendapatan</p>
+        <p class="mt-5 text-2xl md:text-3xl font-semibold text-white">Rp{{ number_format($totalPendapatan, 0, ',', '.') }}</p>
+      </div>
+      <div class="rounded-lg bg-cream p-4">
+        <p class="text-[10px] text-smoke">Pendapatan DP</p>
+        <p class="mt-5 text-2xl md:text-3xl font-semibold text-olive">Rp{{ number_format($totalDpTerverifikasi, 0, ',', '.') }}</p>
+      </div>
+      <div class="rounded-lg bg-cream p-4">
+        <p class="text-[10px] text-smoke">Pendapatan pelunasan</p>
+        <p class="mt-5 text-2xl md:text-3xl font-semibold text-olive">Rp{{ number_format($totalPelunasanTerverifikasi, 0, ',', '.') }}</p>
+      </div>
+    </section>
+
+    <!-- Filter -->
+    <form action="{{ route('admin.rekap.index') }}" method="get" class="rounded-lg border border-stone bg-white p-4">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
+        <div>
+          <label for="bulan" class="mb-2 block text-[11px] font-medium">Pilih bulan</label>
+          <input
+            type="month"
+            id="bulan"
+            name="bulan"
+            value="{{ request('bulan') }}"
+            class="w-full rounded-md border border-stone bg-paper px-3 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive"
+          />
+        </div>
+        <div>
+          <label for="tanggal_mulai" class="mb-2 block text-[11px] font-medium">Dari tanggal</label>
+          <input
+            type="date"
+            id="tanggal_mulai"
+            name="tanggal_mulai"
+            value="{{ request('tanggal_mulai') }}"
+            class="w-full rounded-md border border-stone bg-paper px-3 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive"
+          />
+        </div>
+        <div>
+          <label for="tanggal_selesai" class="mb-2 block text-[11px] font-medium">Sampai tanggal</label>
+          <input
+            type="date"
+            id="tanggal_selesai"
+            name="tanggal_selesai"
+            value="{{ request('tanggal_selesai') }}"
+            class="w-full rounded-md border border-stone bg-paper px-3 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive"
+          />
+        </div>
+        <div>
+          <label for="fotografer_id" class="mb-2 block text-[11px] font-medium">Fotografer</label>
+          <select id="fotografer_id" name="fotografer_id" class="w-full rounded-md border border-stone bg-paper px-3 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive">
+            <option value="">Semua fotografer</option>
+            @foreach ($fotograferList as $fg)
+              <option value="{{ $fg->id }}" @selected((string) request('fotografer_id') === (string) $fg->id)>{{ $fg->nama }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
+          <label for="status_booking" class="mb-2 block text-[11px] font-medium">Status booking</label>
+          <select id="status_booking" name="status_booking" class="w-full rounded-md border border-stone bg-paper px-3 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive">
+            <option value="">Semua status</option>
+            <option value="menunggu" @selected(request('status_booking') === 'menunggu')>menunggu</option>
+            <option value="aktif" @selected(request('status_booking') === 'aktif')>aktif</option>
+            <option value="selesai" @selected(request('status_booking') === 'selesai')>selesai</option>
+            <option value="ditolak" @selected(request('status_booking') === 'ditolak')>ditolak</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="submit" class="rounded-md bg-olive px-5 py-2.5 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2">
+            Terapkan
+          </button>
+          @if (request()->hasAny(['bulan', 'tanggal_mulai', 'tanggal_selesai', 'fotografer_id', 'status_booking']))
+            <a href="{{ route('admin.rekap.index') }}" class="rounded-md border border-stone bg-paper px-4 py-2.5 text-xs text-smoke transition hover:bg-linen">
+              Reset
+            </a>
+          @endif
+        </div>
+      </div>
+    </form>
+
+    <!-- Tabel Rincian Pendapatan -->
+    <section class="rounded-lg border border-stone bg-white" aria-labelledby="judul-rincian">
+      <div class="p-5">
+        <h2 id="judul-rincian" class="text-xl font-medium">Rincian pendapatan</h2>
+        <p class="mt-2 text-[11px] text-smoke">{{ $labelPeriode }} · {{ $pemesanans->count() }} pemesanan</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[900px] text-left text-xs">
+          <thead class="bg-linen text-smoke">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-normal">Pesanan / pelanggan</th>
+              <th scope="col" class="px-3 py-4 font-normal">Fotografer / paket</th>
+              <th scope="col" class="px-3 py-4 font-normal">Tanggal</th>
+              <th scope="col" class="px-3 py-4 text-right font-normal">DP</th>
+              <th scope="col" class="px-3 py-4 text-right font-normal">Pelunasan</th>
+              <th scope="col" class="px-3 py-4 text-right font-normal">Total pendapatan</th>
+              <th scope="col" class="px-5 py-4 font-normal">Status booking</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone">
+            @forelse ($pemesanans as $item)
+              @php
+                $badgeClass = match ($item->status_booking) {
+                    'selesai' => 'bg-leaf text-moss',
+                    'aktif' => 'bg-sky text-navy',
+                    'ditolak' => 'bg-red-50 text-clay',
+                    default => 'bg-butter text-bronze',
+                };
+              @endphp
+              <tr class="hover:bg-mint">
+                <td class="px-5 py-4">
+                  <p class="font-semibold">{{ $item->nomor_invoice }}</p>
+                  <p class="mt-1">{{ $item->pelanggan->nama ?? '-' }}</p>
+                  <p class="mt-1 text-[10px] text-smoke">Harga paket Rp{{ number_format((float) $item->total_harga, 0, ',', '.') }}</p>
+                </td>
+                <td class="px-3 py-4">
+                  <p>{{ $item->fotografer->nama ?? '-' }}</p>
+                  <p class="mt-1 text-[11px] text-smoke">{{ $item->paketLayanan->nama_paket ?? '-' }}</p>
+                </td>
+                <td class="px-3 py-4 text-smoke">
+                  {{ $item->tanggal_pemesanan ? \Carbon\Carbon::parse($item->tanggal_pemesanan)->translatedFormat('j M Y') : '-' }}
+                </td>
+                <td class="px-3 py-4 text-right font-medium">Rp{{ number_format($item->dp_terverifikasi, 0, ',', '.') }}</td>
+                <td class="px-3 py-4 text-right font-medium">Rp{{ number_format($item->pelunasan_terverifikasi, 0, ',', '.') }}</td>
+                <td class="px-3 py-4 text-right font-medium text-moss">Rp{{ number_format($item->total_terverifikasi, 0, ',', '.') }}</td>
+                <td class="px-5 py-4">
+                  <span class="block w-[88px] text-center rounded-md {{ $badgeClass }} px-3 py-2 text-[11px]">{{ $item->status_booking }}</span>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="7" class="px-5 py-8 text-center text-smoke">Tidak ada data transaksi untuk filter yang dipilih.</td>
+              </tr>
+            @endforelse
+          </tbody>
+          <tfoot class="bg-paper text-xs font-medium">
+            <tr>
+              <th scope="row" colspan="3" class="px-5 py-4 text-left">Total pendapatan periode ini</th>
+              <td class="px-3 py-4 text-right text-moss">Rp{{ number_format($totalDpTerverifikasi, 0, ',', '.') }}</td>
+              <td class="px-3 py-4 text-right text-moss">Rp{{ number_format($totalPelunasanTerverifikasi, 0, ',', '.') }}</td>
+              <td class="px-3 py-4 text-right">Rp{{ number_format($totalPendapatan, 0, ',', '.') }}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+</div>
+</body>
+</html>

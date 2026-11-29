@@ -3,122 +3,129 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Pemesanan;
 use App\Models\TransaksiPembayaran;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class PembayaranController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $menunggu = TransaksiPembayaran::with(['pemesanan.pelanggan', 'pemesanan.fotografer', 'pemesanan.paketLayanan'])
-            ->where('status_pembayaran', 'menunggu_verifikasi')
-            ->oldest()
-            ->get();
+        $totalMenunggu = TransaksiPembayaran::where('status_pembayaran', 'menunggu_verifikasi')->count();
+        $dpMenunggu = TransaksiPembayaran::where('status_pembayaran', 'menunggu_verifikasi')
+            ->where('jenis_pembayaran', 'dp')
+            ->count();
+        $pelunasanMenunggu = TransaksiPembayaran::where('status_pembayaran', 'menunggu_verifikasi')
+            ->where('jenis_pembayaran', 'pelunasan')
+            ->count();
 
-        $cekHasil = Pemesanan::with(['pelanggan', 'fotografer', 'paketLayanan'])
-            ->where('status_invoice', 'dp')
-            ->whereNotNull('link_hasil')
-            ->oldest('updated_at')
-            ->get();
+        $jenisFilter = $request->get('jenis', 'semua');
+        if (! in_array($jenisFilter, ['semua', 'dp', 'pelunasan'], true)) {
+            $jenisFilter = 'semua';
+        }
 
-        $siapKirim = Pemesanan::with(['pelanggan', 'fotografer', 'paketLayanan'])
-            ->where('status_invoice', 'lunas')
-            ->where('status_booking', 'aktif')
-            ->whereNotNull('link_hasil')
-            ->oldest('updated_at')
-            ->get();
+        $query = TransaksiPembayaran::with([
+            'pemesanan.pelanggan',
+            'pemesanan.fotografer',
+            'pemesanan.paketLayanan',
+        ])->where('status_pembayaran', 'menunggu_verifikasi');
 
-        $riwayat = TransaksiPembayaran::with(['pemesanan.pelanggan', 'pemesanan.fotografer'])
-            ->whereIn('status_pembayaran', ['terverifikasi', 'ditolak'])
-            ->latest('updated_at')
-            ->paginate(15);
+        if ($jenisFilter !== 'semua') {
+            $query->where('jenis_pembayaran', $jenisFilter);
+        }
 
-        return view('admin.pembayaran.index', compact('menunggu', 'cekHasil', 'siapKirim', 'riwayat'));
+        if ($request->filled('cari')) {
+            $keyword = $request->string('cari')->trim();
+            $query->whereHas('pemesanan', function ($p) use ($keyword) {
+                $p->where('nomor_invoice', 'like', "%{$keyword}%")
+                    ->orWhereHas('pelanggan', fn ($u) => $u->where('nama', 'like', "%{$keyword}%"));
+            });
+        }
+
+        $antrean = $query->latest('created_at')->get();
+
+        $selectedTransaksi = null;
+        if ($request->filled('periksa')) {
+            $selectedTransaksi = TransaksiPembayaran::with([
+                'pemesanan.pelanggan',
+                'pemesanan.fotografer',
+                'pemesanan.paketLayanan',
+            ])->find($request->periksa);
+        }
+
+        if (! $selectedTransaksi) {
+            $selectedTransaksi = $antrean->first();
+        }
+
+        return view('admin.pembayaran.index', compact(
+            'totalMenunggu',
+            'dpMenunggu',
+            'pelunasanMenunggu',
+            'jenisFilter',
+            'antrean',
+            'selectedTransaksi'
+        ));
     }
 
-    public function verifikasi(Request $request, $id)
+    public function verifikasi(Request $request, int $id): RedirectResponse
     {
-        $transaksi = TransaksiPembayaran::with('pemesanan')
-            ->where('status_pembayaran', 'menunggu_verifikasi')
-            ->findOrFail($id);
-
-        $request->validate([
-            'aksi'              => ['required', 'in:terverifikasi,ditolak'],
-            'catatan_penolakan' => ['required_if:aksi,ditolak', 'nullable', 'string', 'max:1000'],
+        $validated = $request->validate([
+            'aksi'    => ['required', 'in:setujui,tolak'],
+            'catatan' => ['nullable', 'string', 'max:1000', 'required_if:aksi,tolak'],
         ], [
-            'aksi.required'                 => 'Aksi verifikasi wajib dipilih.',
-            'catatan_penolakan.required_if' => 'Catatan penolakan wajib diisi jika pembayaran ditolak.',
+            'aksi.required'       => 'Tindakan verifikasi wajib dipilih.',
+            'aksi.in'             => 'Tindakan verifikasi tidak valid.',
+            'catatan.required_if' => 'Catatan penolakan wajib diisi jika pembayaran ditolak.',
         ]);
 
-        DB::transaction(function () use ($request, $transaksi) {
-            $transaksi->update([
-                'status_pembayaran' => $request->aksi,
-                'catatan_penolakan' => $request->aksi === 'ditolak' ? $request->catatan_penolakan : null,
-            ]);
+        $transaksi = TransaksiPembayaran::with('pemesanan')->findOrFail($id);
+        $pemesanan = $transaksi->pemesanan;
 
-            if ($request->aksi === 'terverifikasi') {
-                if ($transaksi->jenis_pembayaran === 'dp') {
-                    $transaksi->pemesanan->update([
-                        'status_invoice' => 'dp',
-                    ]);
-                } elseif ($transaksi->jenis_pembayaran === 'pelunasan') {
-                    $transaksi->pemesanan->update([
-                        'status_invoice' => 'lunas',
+        DB::transaction(function () use ($validated, $transaksi, $pemesanan) {
+            if ($validated['aksi'] === 'setujui') {
+                $transaksi->update([
+                    'status_pembayaran' => 'terverifikasi',
+                    'catatan_penolakan' => null,
+                ]);
+
+                if ($pemesanan) {
+                    if ($transaksi->jenis_pembayaran === 'dp') {
+                        $pemesanan->update([
+                            'status_invoice' => 'dp',
+                            'status_booking' => 'aktif',
+                        ]);
+                    } elseif ($transaksi->jenis_pembayaran === 'pelunasan') {
+                        $pemesanan->update([
+                            'status_invoice' => 'lunas',
+                            'status_booking' => 'selesai',
+                        ]);
+                    }
+                }
+            } else {
+                $transaksi->update([
+                    'status_pembayaran' => 'ditolak',
+                    'catatan_penolakan' => $validated['catatan'],
+                ]);
+
+                if ($pemesanan && $transaksi->jenis_pembayaran === 'dp' && $pemesanan->status_invoice === 'belum_bayar') {
+                    $pemesanan->update([
+                        'status_invoice' => 'ditolak',
                     ]);
                 }
             }
         });
 
-        $pesan = $request->aksi === 'terverifikasi'
-            ? 'Pembayaran berhasil diverifikasi.'
-            : 'Pembayaran berhasil ditolak.';
+        $pesanSukses = $validated['aksi'] === 'setujui'
+            ? "Pembayaran {$transaksi->jenis_pembayaran} untuk invoice {$pemesanan?->nomor_invoice} berhasil disetujui."
+            : "Pembayaran {$transaksi->jenis_pembayaran} untuk invoice {$pemesanan?->nomor_invoice} telah ditolak.";
 
-        return redirect()->route('admin.pembayaran.index')->with('success', $pesan);
-    }
-
-    public function cekHasil(Request $request, $id)
-    {
-        $pemesanan = Pemesanan::where('status_invoice', 'dp')
-            ->whereNotNull('link_hasil')
-            ->findOrFail($id);
-
-        $request->validate([
-            'aksi' => ['required', 'in:sesuai,revisi'],
-        ], [
-            'aksi.required' => 'Aksi pemeriksaan hasil wajib dipilih.',
-        ]);
-
-        if ($request->aksi === 'sesuai') {
-            $pemesanan->update([
-                'status_invoice' => 'menunggu_pelunasan',
-            ]);
-
-            return redirect()->route('admin.pembayaran.index')
-                ->with('success', "Hasil foto {$pemesanan->nomor_invoice} sesuai. Tagihan pelunasan telah diterbitkan ke pelanggan.");
-        }
-
-        $pemesanan->update([
-            'link_hasil' => null,
-        ]);
-
-        return redirect()->route('admin.pembayaran.index')
-            ->with('success', "Permintaan revisi hasil foto {$pemesanan->nomor_invoice} berhasil dikirim. Fotografer dapat mengunggah ulang tautan.");
-    }
-
-    public function kirimHasil($id)
-    {
-        $pemesanan = Pemesanan::where('status_invoice', 'lunas')
-            ->where('status_booking', 'aktif')
-            ->whereNotNull('link_hasil')
-            ->findOrFail($id);
-
-        $pemesanan->update([
-            'status_booking' => 'selesai',
-        ]);
-
-        return redirect()->route('admin.pembayaran.index')
-            ->with('success', "Link hasil foto {$pemesanan->nomor_invoice} berhasil dikirim ke pelanggan dan pesanan selesai.");
+        return redirect()
+            ->route('admin.pembayaran.index', array_filter([
+                'jenis' => $request->get('jenis', 'semua'),
+                'cari'  => $request->get('cari'),
+            ]))
+            ->with('success', $pesanSukses);
     }
 }

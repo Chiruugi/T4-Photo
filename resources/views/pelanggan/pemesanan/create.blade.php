@@ -1,92 +1,90 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center gap-2 text-sm text-gray-500">
-            <a href="{{ route('katalog.show', $paket->profilFotografer->id) }}" class="hover:text-amber-800">
-                {{ $paket->profilFotografer->user->nama }}
-            </a>
-            <span>/</span>
-            <span class="text-gray-800 font-semibold">Form Pemesanan</span>
-        </div>
-    </x-slot>
+@extends('layouts.public')
 
-    <div class="py-8">
-        <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+@section('title', 'Ajukan pemesanan — T4 Photo')
+@section('header_class', 'border-b border-stone bg-paper')
 
-            <div class="bg-white border border-[#F5EFE6] rounded-2xl shadow-sm overflow-hidden mb-6">
-                <div class="bg-[#FAF8F5] px-5 py-4 border-b border-[#F5EFE6]">
-                    <h3 class="font-semibold text-gray-900">{{ $paket->nama_paket }}</h3>
-                    <p class="text-xs text-gray-500 mt-0.5">{{ $paket->profilFotografer->user->nama }} · {{ $paket->profilFotografer->jenis_layanan }}</p>
-                </div>
-                <div class="px-5 py-4 grid grid-cols-2 gap-3 text-sm">
-                    <div>
-                        <p class="text-xs text-gray-400">Harga</p>
-                        <p class="font-bold text-amber-800 text-lg">Rp {{ number_format($paket->harga, 0, ',', '.') }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-400">DP ({{ $paket->persentase_dp }}%)</p>
-                        <p class="font-semibold text-gray-800">Rp {{ number_format($paket->nominal_dp, 0, ',', '.') }}</p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-400">Durasi Sesi</p>
-                        <p class="text-gray-700">{{ $paket->durasi_jam }} jam</p>
-                    </div>
-                    <div>
-                        <p class="text-xs text-gray-400">Jumlah Foto Edit</p>
-                        <p class="text-gray-700">{{ $paket->jumlah_foto_edit }} foto</p>
-                    </div>
-                </div>
-            </div>
+@section('content')
+<main class="mx-auto max-w-[1120px] px-6">
+  <h1 class="pb-4 pt-4 font-serif text-4xl md:text-5xl">Ajukan pemesanan</h1>
 
-            <form method="POST" action="{{ route('pelanggan.pemesanan.store') }}"
-                  class="bg-white border border-[#F5EFE6] rounded-2xl shadow-sm p-6 space-y-5">
-                @csrf
-                <input type="hidden" name="paket_id" value="{{ $paket->id }}">
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Pelaksanaan</label>
-                    <input type="datetime-local" name="tanggal_pelaksanaan"
-                           value="{{ old('tanggal_pelaksanaan') }}"
-                           min="{{ now()->addDay()->format('Y-m-d\TH:i') }}"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 @error('tanggal_pelaksanaan') border-red-400 @enderror">
-                    @error('tanggal_pelaksanaan')
-                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Lokasi Rencana</label>
-                    <input type="text" name="lokasi_rencana"
-                           value="{{ old('lokasi_rencana') }}"
-                           placeholder="Contoh: Taman Suropati, Jakarta Pusat"
-                           class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 @error('lokasi_rencana') border-red-400 @enderror">
-                    @error('lokasi_rencana')
-                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Catatan</label>
-                    <p class="text-xs text-gray-400 mb-1">Sertakan jenis acara, jumlah orang/objek, dan konsep foto yang diinginkan.</p>
-                    <textarea name="catatan" rows="4"
-                              placeholder="Contoh: Wisuda Universitas Indonesia, 2 orang, konsep natural outdoor..."
-                              class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 @error('catatan') border-red-400 @enderror">{{ old('catatan') }}</textarea>
-                    @error('catatan')
-                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="pt-2 flex gap-3">
-                    <button type="submit"
-                            class="flex-1 bg-amber-800 text-white font-medium py-2.5 rounded-lg hover:bg-amber-900 transition-colors text-sm">
-                        Kirim Pesanan
-                    </button>
-                    <a href="{{ route('katalog.show', $paket->profilFotografer->id) }}"
-                       class="px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-colors">
-                        Batal
-                    </a>
-                </div>
-            </form>
-
-        </div>
+  @if(session('error'))
+    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+      {{ session('error') }}
     </div>
-</x-app-layout>
+  @endif
+
+  <div class="grid items-start gap-8 pb-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+
+    <!-- ============ FORM ============ -->
+    <section class="rounded-lg border border-stone bg-white p-6 md:p-7">
+      <h2 class="text-lg font-semibold">Detail pemotretan</h2>
+
+      <form action="{{ route('pelanggan.pemesanan.store') }}" method="post" class="mt-8">
+        @csrf
+        <input type="hidden" name="paket_id" value="{{ $paket->id }}" />
+
+        <div>
+          <label for="tanggal_pelaksanaan" class="text-[11px] font-medium">Tanggal Pelaksanaan</label>
+          <input id="tanggal_pelaksanaan" name="tanggal_pelaksanaan" type="date"
+                 value="{{ old('tanggal_pelaksanaan') }}"
+                 min="{{ now()->format('Y-m-d') }}"
+                 required aria-describedby="tanggal-hint"
+                 class="mt-2 block w-full max-w-[350px] rounded-md border border-stone bg-white px-4 py-3 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+          <p id="tanggal-hint" class="mt-3 text-[10px] text-ink/70">Jadwal masih berupa usulan, bukan konfirmasi ketersediaan.</p>
+          @error('tanggal_pelaksanaan')
+            <p class="mt-1.5 text-[11px] text-red-600">{{ $message }}</p>
+          @enderror
+        </div>
+
+        <div class="mt-6">
+          <label for="lokasi_rencana" class="text-[11px] font-medium">Lokasi pemotretan <span aria-hidden="true">*</span></label>
+          <input id="lokasi_rencana" name="lokasi_rencana" type="text"
+                 value="{{ old('lokasi_rencana') }}"
+                 required placeholder="Taman Mini Indonesia Indah, Jakarta Timur"
+                 class="mt-2 w-full rounded-md border border-stone bg-white px-4 py-3 text-xs placeholder:text-ink/60 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+          @error('lokasi_rencana')
+            <p class="mt-1.5 text-[11px] text-red-600">{{ $message }}</p>
+          @enderror
+        </div>
+
+        <div class="mt-5">
+          <label for="catatan" class="text-[11px] font-medium">Catatan tambahan</label>
+          <textarea id="catatan" name="catatan" rows="3"
+                    placeholder="Ceritakan detail atau kebutuhan khusus Anda…"
+                    class="mt-2 w-full resize-y rounded-md border border-stone bg-white px-4 py-3 text-xs placeholder:text-ink/60 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive">{{ old('catatan') }}</textarea>
+          @error('catatan')
+            <p class="mt-1.5 text-[11px] text-red-600">{{ $message }}</p>
+          @enderror
+        </div>
+
+        <div class="mt-6 flex justify-center">
+          <button type="submit"
+                  class="w-full rounded-md bg-olive px-8 py-3.5 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 sm:w-[234px]">
+            Kirim Pemesanan
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ RINGKASAN PAKET ============ -->
+    <aside class="rounded-lg bg-linen p-6 lg:sticky lg:top-6 lg:mt-4" aria-label="Ringkasan paket">
+      <p class="text-xl font-semibold uppercase text-olive">{{ $paket->nama_paket }}</p>
+      <p class="mt-1 font-serif text-2xl">{{ $paket->profilFotografer->user->nama }}</p>
+      <p class="mt-3 text-[11px] text-ink/70">{{ $paket->profilFotografer->lokasi_domisili }}</p>
+
+      <dl class="mt-6 space-y-0.5 text-xs text-ink/80">
+        <dt>Durasi Sesi</dt>
+        <dd>{{ $paket->durasi_jam }} jam</dd>
+        <dt>Jumlah Foto Edit</dt>
+        <dd>{{ $paket->jumlah_foto_edit }} foto</dd>
+      </dl>
+
+      <div class="mt-14">
+        <p class="text-[10px] text-ink/70">Harga</p>
+        <p class="mt-1 font-serif text-2xl text-olive">Rp {{ number_format($paket->harga, 0, ',', '.') }}</p>
+      </div>
+    </aside>
+
+  </div>
+</main>
+@endsection

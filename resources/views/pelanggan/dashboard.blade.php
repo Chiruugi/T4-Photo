@@ -1,95 +1,165 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold text-gray-800">Dashboard Pelanggan</h2>
-    </x-slot>
+@extends('layouts.public')
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+@section('title', 'Akun saya — T4 Photo')
+@section('header_class', 'border-b border-stone bg-paper')
 
-            @if(session('success'))
-                <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm">
-                    {{ session('success') }}
-                </div>
-            @endif
+@section('content')
+<main class="mx-auto max-w-[1120px] px-6">
+  <h1 class="pb-4 pt-4 font-serif text-4xl md:text-5xl">Akun saya</h1>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                @foreach([
-                    ['label' => 'Menunggu',  'value' => $stats['menunggu'], 'color' => 'bg-yellow-50 border-yellow-200 text-yellow-800'],
-                    ['label' => 'Aktif',     'value' => $stats['aktif'],    'color' => 'bg-blue-50 border-blue-200 text-blue-800'],
-                    ['label' => 'Selesai',   'value' => $stats['selesai'],  'color' => 'bg-green-50 border-green-200 text-green-800'],
-                    ['label' => 'Ditolak',   'value' => $stats['ditolak'],  'color' => 'bg-red-50 border-red-200 text-red-800'],
-                ] as $stat)
-                    <div class="border rounded-xl p-5 {{ $stat['color'] }}">
-                        <p class="text-2xl font-bold">{{ $stat['value'] }}</p>
-                        <p class="text-sm mt-1">{{ $stat['label'] }}</p>
-                    </div>
-                @endforeach
-            </div>
-
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-semibold text-gray-900">Riwayat Pemesanan</h3>
-                <a href="{{ route('katalog.index') }}"
-                   class="text-sm bg-amber-800 text-white px-4 py-2 rounded-lg hover:bg-amber-900 transition-colors">
-                    Lihat Katalog / Pesan Lagi
-                </a>
-            </div>
-
-            @if($riwayat->isEmpty())
-                <div class="text-center py-16 bg-white border border-[#F5EFE6] rounded-2xl">
-                    <p class="text-4xl mb-3">📷</p>
-                    <p class="text-gray-500 text-sm">Belum ada riwayat pemesanan.</p>
-                    <a href="{{ route('katalog.index') }}" class="mt-3 inline-block text-amber-800 underline text-sm">
-                        Jelajahi katalog fotografer
-                    </a>
-                </div>
-            @else
-                <div class="bg-white border border-[#F5EFE6] rounded-2xl overflow-hidden shadow-sm">
-                    <table class="min-w-full text-sm">
-                        <thead class="bg-[#FAF8F5] border-b border-[#F5EFE6]">
-                            <tr>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">No. Invoice</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Fotografer</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Paket</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Tanggal</th>
-                                <th class="px-5 py-3 text-left font-medium text-gray-500">Status</th>
-                                <th class="px-5 py-3"></th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-[#F5EFE6]">
-                            @foreach($riwayat as $p)
-                                <tr class="hover:bg-[#FAF8F5] transition-colors">
-                                    <td class="px-5 py-4 font-mono text-xs text-gray-600">{{ $p->nomor_invoice }}</td>
-                                    <td class="px-5 py-4 text-gray-800">{{ $p->fotografer->nama }}</td>
-                                    <td class="px-5 py-4 text-gray-600">{{ $p->paketLayanan->nama_paket }}</td>
-                                    <td class="px-5 py-4 text-gray-500">
-                                        {{ $p->tanggal_pelaksanaan->format('d M Y') }}
-                                    </td>
-                                    <td class="px-5 py-4">
-                                        @php
-                                            $badgeMap = [
-                                                'menunggu' => 'bg-yellow-100 text-yellow-800',
-                                                'aktif'    => 'bg-blue-100 text-blue-800',
-                                                'selesai'  => 'bg-green-100 text-green-800',
-                                                'ditolak'  => 'bg-red-100 text-red-800',
-                                            ];
-                                        @endphp
-                                        <span class="px-2 py-1 rounded-full text-xs font-medium {{ $badgeMap[$p->status_booking] ?? 'bg-gray-100 text-gray-600' }}">
-                                            {{ ucfirst($p->status_booking) }}
-                                        </span>
-                                    </td>
-                                    <td class="px-5 py-4 text-right">
-                                        <a href="{{ route('pelanggan.pemesanan.show', $p->id) }}"
-                                           class="text-amber-800 hover:underline text-xs font-medium">
-                                            Detail →
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-
-        </div>
+  @if(session('success'))
+    <div class="mb-4 rounded-lg border border-moss/30 bg-white px-4 py-3 text-xs text-moss">
+      {{ session('success') }}
     </div>
-</x-app-layout>
+  @endif
+
+  @if(session('status') === 'password-updated')
+    <div class="mb-4 rounded-lg border border-moss/30 bg-white px-4 py-3 text-xs text-moss">
+      Kata sandi Anda berhasil diperbarui.
+    </div>
+  @endif
+
+  <div class="grid items-start gap-6 pb-12 lg:grid-cols-[240px_1fr]">
+
+    <!-- ============ SIDEBAR ============ -->
+    @include('pelanggan.partials.sidebar')
+
+    <!-- ============ KONTEN ============ -->
+    <div class="space-y-6">
+
+      <!-- Informasi profil -->
+      <section class="rounded-lg border border-stone bg-white p-6 md:px-6 md:py-7" aria-labelledby="judul-profil">
+        <h2 id="judul-profil" class="font-serif text-2xl">Informasi profil</h2>
+        <p class="mt-3 text-xs text-ink/70">Pastikan informasi kontak Anda selalu terbaru.</p>
+
+        <form action="{{ route('pelanggan.profil.update') }}" method="POST" class="mt-4 border-t border-stone pt-6">
+          @csrf
+          @method('PUT')
+
+          <div class="grid gap-x-8 gap-y-6 md:grid-cols-2">
+            <div>
+              <label for="nama" class="text-[11px] font-medium">Nama lengkap</label>
+              <input id="nama" name="nama" type="text"
+                     value="{{ old('nama', $user->nama) }}"
+                     autocomplete="name" required
+                     class="mt-2 w-full rounded-md border border-stone bg-paper px-3.5 py-3 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+              @error('nama')
+                <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>
+              @enderror
+            </div>
+
+            <div>
+              <label for="no_whatsapp" class="text-[11px] font-medium">Nomor WhatsApp</label>
+              <input id="no_whatsapp" name="no_whatsapp" type="tel" inputmode="numeric"
+                     value="{{ old('no_whatsapp', $user->no_whatsapp) }}"
+                     autocomplete="tel" required aria-describedby="whatsapp-hint"
+                     class="mt-2 w-full rounded-md border border-stone bg-paper px-3.5 py-3 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+              @error('no_whatsapp')
+                <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>
+              @enderror
+            </div>
+
+            <div>
+              <label for="email" class="text-[11px] font-medium">Alamat email</label>
+              <input id="email" name="email" type="email"
+                     value="{{ old('email', $user->email) }}"
+                     autocomplete="email" required
+                     class="mt-2 w-full rounded-md border border-stone bg-paper px-3.5 py-3 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+              @error('email')
+                <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>
+              @enderror
+            </div>
+          </div>
+
+          <p id="whatsapp-hint" class="mt-3 text-[10px] text-ink/70">Nomor WhatsApp digunakan untuk koordinasi detail sesi dengan fotografer.</p>
+
+          <div class="mt-4 flex flex-col gap-4 border-t border-stone pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-[10px] text-ink/70">Perubahan disimpan setelah Anda menekan tombol simpan.</p>
+            <button type="submit"
+                    class="rounded-md bg-olive px-6 py-3 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 sm:min-w-[178px] sm:text-left">
+              Simpan perubahan
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Keamanan akun -->
+      <section class="rounded-lg border border-stone bg-white p-6 md:px-6 md:py-7" aria-labelledby="judul-keamanan">
+        <h2 id="judul-keamanan" class="font-serif text-2xl">Keamanan akun</h2>
+        <p class="mt-3 text-xs text-ink/70">Jaga akun Anda dengan kata sandi yang hanya Anda ketahui.</p>
+
+        <div class="mt-6 flex items-start justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="9" rx="2"/>
+              <path d="M8 11V8a4 4 0 018 0v3"/>
+            </svg>
+            <div>
+              <p class="text-xs font-medium">Kata sandi</p>
+              <p class="mt-1 text-sm tracking-widest" aria-label="Kata sandi disembunyikan">••••••••••••</p>
+            </div>
+          </div>
+          <button type="button"
+                  onclick="document.getElementById('form-ubah-sandi').classList.toggle('hidden')"
+                  class="rounded-md border border-stone bg-paper px-4 py-3 text-left text-xs transition hover:bg-linen sm:min-w-[178px]">
+            Ubah kata sandi
+          </button>
+        </div>
+
+        <!-- Form Ubah Kata Sandi (Terbuka saat tombol diklik atau saat validasi error) -->
+        <form id="form-ubah-sandi"
+              action="{{ route('password.update') }}"
+              method="POST"
+              class="{{ $errors->updatePassword->any() ? '' : 'hidden' }} mt-6 border-t border-stone pt-6">
+          @csrf
+          @method('PUT')
+
+          <div class="grid gap-4 md:grid-cols-3">
+            <div>
+              <label for="current_password" class="text-[11px] font-medium">Kata sandi saat ini</label>
+              <input id="current_password" name="current_password" type="password" required autocomplete="current-password"
+                     class="mt-2 w-full rounded-md border border-stone bg-paper px-3.5 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+              @if($errors->updatePassword->has('current_password'))
+                <p class="mt-1 text-[11px] text-red-600">{{ $errors->updatePassword->first('current_password') }}</p>
+              @endif
+            </div>
+
+            <div>
+              <label for="password" class="text-[11px] font-medium">Kata sandi baru</label>
+              <input id="password" name="password" type="password" required autocomplete="new-password"
+                     class="mt-2 w-full rounded-md border border-stone bg-paper px-3.5 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+              @if($errors->updatePassword->has('password'))
+                <p class="mt-1 text-[11px] text-red-600">{{ $errors->updatePassword->first('password') }}</p>
+              @endif
+            </div>
+
+            <div>
+              <label for="password_confirmation" class="text-[11px] font-medium">Konfirmasi sandi baru</label>
+              <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password"
+                     class="mt-2 w-full rounded-md border border-stone bg-paper px-3.5 py-2.5 text-xs focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+            </div>
+          </div>
+
+          <div class="mt-4 flex justify-end gap-2">
+            <button type="button"
+                    onclick="document.getElementById('form-ubah-sandi').classList.add('hidden')"
+                    class="rounded-md border border-stone bg-paper px-4 py-2.5 text-xs hover:bg-linen">
+              Batal
+            </button>
+            <button type="submit"
+                    class="rounded-md bg-olive px-5 py-2.5 text-xs text-white transition hover:bg-moss">
+              Simpan kata sandi
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-5 space-y-0.5 border-t border-stone pt-5 text-[10px] text-ink/70">
+          <p>Sesi berakhir otomatis setelah 30 menit tanpa aktivitas.</p>
+          <p>Jangan bagikan kata sandi atau akses akun kepada siapa pun.</p>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</main>
+@endsection

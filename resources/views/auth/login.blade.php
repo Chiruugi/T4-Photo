@@ -1,45 +1,96 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Masuk — T4 Photo</title>
 
-    <form method="POST" action="{{ route('login') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet" />
+
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+
+<body class="bg-paper font-sans text-ink antialiased">
+<div class="grid min-h-screen lg:grid-cols-[45%_55%]">
+
+  <!-- ============ PANEL GAMBAR (kiri) ============ -->
+  <aside class="relative isolate hidden overflow-hidden bg-stone lg:block">
+    @if(file_exists(public_path('assets/images/auth.jpg')))
+      <img src="{{ asset('assets/images/auth.jpg') }}" alt="T4 Photo" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+    @endif
+    <div class="absolute inset-0 -z-10 bg-gradient-to-b from-deep/40 via-deep/10 to-deep/70"></div>
+
+    <div class="flex h-full flex-col justify-between p-12 text-white">
+      <a href="{{ route('home') }}" class="font-serif text-3xl">t4 photo.</a>
+      <div>
+        <p class="font-serif text-5xl leading-tight">Untuk momen<br />yang tak terulang.</p>
+        <p class="mt-6 text-sm text-white/90">Simpan cerita Anda bersama fotografer pilihan.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ PANEL FORM (kanan) ============ -->
+  <main class="flex flex-col px-6 py-10 sm:px-12 lg:px-20">
+    <a href="{{ route('home') }}" class="flex items-center gap-2 text-[11px] text-ink/80 hover:text-moss">
+      <span aria-hidden="true">←</span> Kembali ke beranda
+    </a>
+
+    <div class="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center py-12">
+      <h1 class="font-serif text-4xl">Masuk ke akun Anda</h1>
+      <p class="mt-3 text-sm text-ink/70">Masuk untuk melanjutkan cerita Anda.</p>
+
+      <!-- Tab Daftar / Masuk -->
+      <nav class="mt-8 flex gap-3" aria-label="Pilih halaman akun">
+        <a href="{{ route('register') }}" class="flex-1 rounded-md border border-stone bg-paper px-4 py-3 text-center text-xs hover:bg-linen">Daftar</a>
+        <a href="{{ route('login') }}" class="flex-1 rounded-md bg-olive px-4 py-3 text-center text-xs text-white" aria-current="page">Masuk</a>
+      </nav>
+
+      @if(session('status'))
+        <div class="mt-6 rounded-md border border-moss/30 bg-linen px-4 py-3 text-xs text-moss">
+          {{ session('status') }}
+        </div>
+      @endif
+
+      <form action="{{ route('login') }}" method="post" class="mt-10">
         @csrf
 
-        <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+          <label for="email" class="text-[11px] font-medium">Alamat email</label>
+          <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" placeholder="nama@email.com" required autofocus
+                 class="mt-2 w-full rounded-md border border-stone bg-white px-4 py-3 text-xs placeholder:text-ink/60 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+          @error('email')
+            <p class="mt-1.5 text-[11px] text-red-600">{{ $message }}</p>
+          @enderror
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="mt-6">
+          <label for="password" class="text-[11px] font-medium">Kata sandi</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi Anda" required
+                 class="mt-2 w-full rounded-md border border-stone bg-white px-4 py-3 text-xs placeholder:text-ink/60 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
+          @error('password')
+            <p class="mt-1.5 text-[11px] text-red-600">{{ $message }}</p>
+          @enderror
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-amber-800 shadow-sm focus:ring-amber-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">Ingat saya</span>
-            </label>
+        <div class="mt-5 flex items-center justify-between text-[11px]">
+          <label class="flex items-center gap-2 text-ink/80">
+            <input type="checkbox" name="remember" class="check shrink-0" />
+            <span>Ingat saya</span>
+          </label>
+          @if(Route::has('password.request'))
+            <a href="{{ route('password.request') }}" class="text-moss hover:underline">Lupa kata sandi?</a>
+          @endif
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500" href="{{ route('register') }}">
-                Belum punya akun? Daftar
-            </a>
+        <button type="submit" class="mt-6 flex w-full items-center justify-between rounded-md bg-olive px-4 py-3.5 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
+          <span>Masuk</span> <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    </div>
+  </main>
 
-            <x-primary-button class="ms-3">
-                Masuk
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+</div>
+</body>
+</html>

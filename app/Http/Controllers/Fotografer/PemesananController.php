@@ -81,7 +81,10 @@ class PemesananController extends Controller
             'link_hasil.starts_with'  => 'Link hasil foto harus diawali dengan https://',
         ]);
 
-        $pemesanan->update(['link_hasil' => $request->link_hasil]);
+        $pemesanan->update([
+            'link_hasil'           => $request->link_hasil,
+            'catatan_revisi_hasil' => null,
+        ]);
 
         return redirect()->route('fotografer.pemesanan.show', $pemesanan->id)
             ->with('success', 'Link hasil foto berhasil disimpan.');

@@ -13,12 +13,14 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
 use App\Http\Controllers\Admin\RekapController as AdminRekapController;
+use App\Http\Controllers\Admin\PemesananController as AdminPemesananController;
+use App\Http\Controllers\Admin\HasilController as AdminHasilController;
 use Illuminate\Support\Facades\Route;
 
 // ============================================================
 // MODUL PUBLIK — Halaman Utama & Katalog Fotografer (tanpa auth)
 // ============================================================
-Route::get('/', [KatalogController::class, 'index'])->name('home');
+Route::get('/', [KatalogController::class, 'home'])->name('home');
 Route::get('/katalog', [KatalogController::class, 'index'])->name('katalog.index');
 Route::get('/katalog/{id}', [KatalogController::class, 'show'])->name('katalog.show');
 
@@ -37,15 +39,20 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('/pesanan', [AdminPemesananController::class, 'index'])->name('pemesanan.index');
+    Route::put('/pesanan/{id}', [AdminPemesananController::class, 'update'])->name('pemesanan.update');
+
     Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
-    Route::get('/users/create', [AdminUserController::class, 'create'])->name('users.create');
     Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
-    Route::patch('/users/{id}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggleStatus');
+    Route::put('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+    Route::patch('/users/{user}/toggle-status', [AdminUserController::class, 'toggleStatus'])->name('users.toggleStatus');
+    
+    Route::get('/hasil', [AdminHasilController::class, 'index'])->name('hasil.index');
+    Route::post('/hasil/{id}/periksa', [AdminHasilController::class, 'periksa'])->name('hasil.periksa');
+    Route::post('/hasil/{id}/kirim', [AdminHasilController::class, 'kirim'])->name('hasil.kirim');
 
     Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])->name('pembayaran.index');
-    Route::patch('/pembayaran/{id}/verifikasi', [AdminPembayaranController::class, 'verifikasi'])->name('pembayaran.verifikasi');
-    Route::patch('/pemesanan/{id}/cek-hasil', [AdminPembayaranController::class, 'cekHasil'])->name('pemesanan.cek-hasil');
-    Route::patch('/pemesanan/{id}/kirim-hasil', [AdminPembayaranController::class, 'kirimHasil'])->name('pemesanan.kirim-hasil');
+    Route::post('/pembayaran/{id}/verifikasi', [AdminPembayaranController::class, 'verifikasi'])->name('pembayaran.verifikasi');
 
     Route::get('/rekap', [AdminRekapController::class, 'index'])->name('rekap.index');
     Route::patch('/pemesanan/{id}/reschedule', [AdminRekapController::class, 'reschedule'])->name('pemesanan.reschedule');
@@ -70,17 +77,30 @@ Route::middleware(['auth', 'role:fotografer'])->prefix('fotografer')->name('foto
 });
 
 // Grup Rute Pelanggan
-Route::middleware(['auth', 'role:pelanggan'])->prefix('pelanggan')->name('pelanggan.')->group(function () {
-    Route::get('/dashboard', [PelangganDashboardController::class, 'index'])->name('dashboard');
-    Route::get('/pemesanan/buat/{paket_id}', [PelangganPemesananController::class, 'create'])->name('pemesanan.create');
-    Route::post('/pemesanan', [PelangganPemesananController::class, 'store'])->name('pemesanan.store');
-    Route::get('/pemesanan/{id}', [PelangganPemesananController::class, 'show'])->name('pemesanan.show');
-    Route::post('/pembayaran/{pemesanan_id}', [PelangganPembayaranController::class, 'store'])->name('pembayaran.store');
-});
+Route::middleware(['auth', 'role:pelanggan'])
+    ->prefix('pelanggan')
+    ->name('pelanggan.')
+    ->group(function () {
+        Route::get('/dashboard', [PelangganDashboardController::class, 'index'])->name('dashboard');
+        Route::put('/profil', [PelangganDashboardController::class, 'updateProfil'])->name('profil.update');
+        Route::get('/pesanan', [PelangganDashboardController::class, 'pesanan'])->name('pesanan.index');
 
-// Rute Profil Bawaan Breeze
+        Route::get('/pemesanan/buat/{paket_id}', [PelangganPemesananController::class, 'create'])->name('pemesanan.create');
+        Route::post('/pemesanan', [PelangganPemesananController::class, 'store'])->name('pemesanan.store');
+        Route::get('/pemesanan/{id}', [PelangganPemesananController::class, 'show'])->name('pemesanan.show');
+        Route::get('/pemesanan/{id}/pembayaran', [PelangganPemesananController::class, 'pembayaran'])->name('pemesanan.pembayaran');
+        Route::post('/pemesanan/{pemesanan_id}/pembayaran', [PelangganPembayaranController::class, 'store'])->name('pembayaran.store');
+    });
+
+// Pengaman /profile bawaan Breeze agar pelanggan diarahkan ke pelanggan.dashboard
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile', function (\Illuminate\Http\Request $request) {
+        if ($request->user()->role === 'pelanggan') {
+            return redirect()->route('pelanggan.dashboard');
+        }
+        return app(ProfileController::class)->edit($request);
+    })->name('profile.edit');
+
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

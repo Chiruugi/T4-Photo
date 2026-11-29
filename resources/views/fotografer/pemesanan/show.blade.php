@@ -193,6 +193,12 @@
                                   class="p-5 space-y-4">
                                 @csrf
                                 @method('PATCH')
+                                @if($pemesanan->catatan_revisi_hasil)
+                                    <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2.5 text-xs text-amber-800 leading-relaxed">
+                                        <span class="font-semibold">Catatan Revisi dari Admin:</span>
+                                        {{ $pemesanan->catatan_revisi_hasil }}
+                                    </div>
+                                @endif
                                 <div>
                                     <label class="block text-xs font-medium text-gray-500 mb-1">Link Google Drive (https://)</label>
                                     <input type="url" name="link_hasil"

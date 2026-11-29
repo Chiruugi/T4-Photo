@@ -1,3 +1,43 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- FAQ (<details>) ---------- */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-plus { display: none; }
+details:not([open]) .faq-minus { display: none; }
+
+/* ---------- Checkbox kustom (filter katalog) ---------- */
+.check {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #DEDCD2;
+  border-radius: 3px;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+.check:checked {
+  background: #555D4E;
+  border-color: #555D4E;
+}
+.check:checked::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid #FFFFFF;
+  border-bottom: 1.5px solid #FFFFFF;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.check:focus-visible {
+  outline: 2px solid #515E43;
+  outline-offset: 2px;
+}

@@ -2,71 +2,84 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PaketLayanan;
 use App\Models\ProfilFotografer;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class KatalogController extends Controller
 {
-    /**
-     * Menampilkan daftar fotografer aktif dengan paket aktif.
-     * Mendukung pencarian nama, filter jenis_layanan, harga_min, harga_max.
-     */
-    public function index(Request $request)
+    public function home(): View
     {
-        // Ambil distinct jenis_layanan untuk dropdown filter
-        $jenisLayananList = ProfilFotografer::whereHas('user', fn($q) => $q->where('is_active', true))
-            ->whereHas('paketLayanan', fn($q) => $q->where('status_paket', 'aktif'))
-            ->whereNotNull('jenis_layanan')
-            ->distinct()
-            ->pluck('jenis_layanan')
-            ->sort()
+        $fotograferPilihan = ProfilFotografer::with(['user', 'paketLayanan' => fn ($q) => $q->where('status_paket', 'aktif')])
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->whereHas('paketLayanan', fn ($q) => $q->where('status_paket', 'aktif'))
+            ->latest()
+            ->take(3)
+            ->get();
+
+        $listLayanan = ['Wisuda', 'Keluarga', 'Pernikahan', 'Komersial'];
+        $listDomisili = ProfilFotografer::whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->pluck('lokasi_domisili')
+            ->filter()
+            ->unique()
+            ->values();
+        $listGaya = ProfilFotografer::whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->pluck('gaya_foto')
+            ->filter()
+            ->unique()
             ->values();
 
-        $query = ProfilFotografer::with(['user', 'paketLayanan' => fn($q) => $q->where('status_paket', 'aktif')])
-            ->whereHas('user', fn($q) => $q->where('is_active', true))
-            ->whereHas('paketLayanan', fn($q) => $q->where('status_paket', 'aktif'));
-
-        // Filter: nama fotografer
-        if ($request->filled('nama')) {
-            $query->whereHas('user', fn($q) => $q->where('nama', 'like', '%' . $request->nama . '%'));
-        }
-
-        // Filter: jenis_layanan
-        if ($request->filled('jenis_layanan')) {
-            $query->where('jenis_layanan', $request->jenis_layanan);
-        }
-
-        // Filter: rentang harga paket
-        if ($request->filled('harga_min') || $request->filled('harga_max')) {
-            $query->whereHas('paketLayanan', function ($q) use ($request) {
-                $q->where('status_paket', 'aktif');
-                if ($request->filled('harga_min')) {
-                    $q->where('harga', '>=', $request->harga_min);
-                }
-                if ($request->filled('harga_max')) {
-                    $q->where('harga', '<=', $request->harga_max);
-                }
-            });
-        }
-
-        $fotografers = $query->paginate(12)->withQueryString();
-
-        return view('katalog.index', compact('fotografers', 'jenisLayananList'));
+        return view('home', compact('fotograferPilihan', 'listLayanan', 'listDomisili', 'listGaya'));
     }
 
-    /**
-     * Menampilkan detail profil fotografer beserta paket aktif.
-     * NO_WHATSAPP tidak ditampilkan di halaman ini.
-     */
-    public function show($id)
+    public function index(Request $request): View
     {
-        $profil = ProfilFotografer::with([
-            'user',
-            'paketLayanan' => fn($q) => $q->where('status_paket', 'aktif')->orderBy('harga'),
-        ])
-            ->whereHas('user', fn($q) => $q->where('is_active', true))
-            ->findOrFail($id);
+        $query = ProfilFotografer::with(['user', 'paketLayanan' => fn ($q) => $q->where('status_paket', 'aktif')])
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->whereHas('paketLayanan', fn ($q) => $q->where('status_paket', 'aktif'));
 
-        return view('katalog.show', compact('profil'));
+        // Pencarian nama fotografer (?q=...)
+        if ($request->filled('q')) {
+            $query->whereHas('user', fn ($q) => $q->where('nama', 'like', '%' . $request->q . '%'));
+        }
+
+        // Filter jenis layanan (mendukung ?layanan=Wisuda dari beranda maupun ?layanan[]=... dari checkbox katalog)
+        $selectedLayanan = array_filter((array) $request->input('layanan', []), fn ($v) => $v && $v !== 'semua');
+        if (! empty($selectedLayanan)) {
+            $query->whereIn('jenis_layanan', $selectedLayanan);
+        }
+
+        // Filter domisili (?kota=...)
+        if ($request->filled('kota') && $request->kota !== 'Semua kota') {
+            $query->where('lokasi_domisili', 'like', '%' . $request->kota . '%');
+        }
+
+        // Filter gaya foto (?gaya=... dari form pencarian beranda)
+        if ($request->filled('gaya') && $request->gaya !== 'Pilih Jenis Foto') {
+            $query->where('gaya_foto', 'like', '%' . $request->gaya . '%');
+        }
+
+        $totalPaket = PaketLayanan::where('status_paket', 'aktif')
+            ->whereIn('fotografer_id', (clone $query)->pluck('id'))
+            ->count();
+
+        $fotografers = $query->paginate(9)->withQueryString();
+
+        $listLayanan = ['Pernikahan', 'Wisuda', 'Keluarga', 'Komersial'];
+        $listDomisili = ['Jakarta Selatan', 'Depok', 'Bogor', 'Tangerang', 'Bekasi'];
+
+        return view('katalog.index', compact('fotografers', 'totalPaket', 'listLayanan', 'listDomisili', 'selectedLayanan'));
+    }
+
+    public function show(int $id): View
+    {
+        $fotografer = ProfilFotografer::with([
+            'user',
+            'paketLayanan' => fn ($q) => $q->where('status_paket', 'aktif'),
+        ])
+        ->whereHas('user', fn ($q) => $q->where('is_active', true))
+        ->findOrFail($id);
+        return view('katalog.show', compact('fotografer'));
     }
 }

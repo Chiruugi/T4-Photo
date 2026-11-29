@@ -100,18 +100,18 @@
 
                     @if($profil->path_portofolio && count($profil->path_portofolio) > 0)
                         <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                            @foreach($profil->path_portofolio as $foto)
+                            @foreach($profil->path_portofolio as $path)
                                 <div class="relative group aspect-square rounded-xl overflow-hidden border border-[#F5EFE6]">
-                                    <img src="{{ Storage::url($foto) }}" alt="Portofolio"
+                                    <img src="{{ asset('storage/' . $path) }}" alt="Portofolio"
                                          class="w-full h-full object-cover">
-                                    <form method="POST" action="{{ route('fotografer.profil.deletePortofolio') }}"
+                                    <form action="{{ route('fotografer.profil.portofolio.destroy') }}" method="POST"
+                                          onsubmit="return confirm('Yakin ingin menghapus foto portofolio ini?')"
                                           class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                         @csrf
                                         @method('DELETE')
-                                        <input type="hidden" name="path" value="{{ $foto }}">
+                                        <input type="hidden" name="path" value="{{ $path }}">
                                         <button type="submit"
-                                                onclick="return confirm('Hapus foto ini?')"
-                                                class="bg-red-600 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-red-700">
+                                                class="px-2 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">
                                             Hapus
                                         </button>
                                     </form>

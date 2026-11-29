@@ -91,17 +91,19 @@ class ProfilController extends Controller
             'path' => ['required', 'string'],
         ]);
 
-        $profil   = auth()->user()->profilFotografer;
-        $existing = $profil->path_portofolio ?? [];
+        $profil = auth()->user()->profilFotografer;
+        $list   = $profil->path_portofolio ?? [];
 
-        if (!in_array($request->path, $existing)) {
-            return back()->with('error', 'Foto tidak ditemukan.');
+        if (!in_array($request->path, $list, true)) {
+            abort(403);
         }
 
-        Storage::disk('public')->delete($request->path);
+        if (Storage::disk('public')->exists($request->path)) {
+            Storage::disk('public')->delete($request->path);
+        }
 
         $profil->update([
-            'path_portofolio' => array_values(array_filter($existing, fn($p) => $p !== $request->path)),
+            'path_portofolio' => array_values(array_diff($list, [$request->path])),
         ]);
 
         return back()->with('success', 'Foto portofolio berhasil dihapus.');

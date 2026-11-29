@@ -25,6 +25,7 @@ class Pemesanan extends Model
         'tanggal_pemesanan',
         'status_invoice',
         'link_hasil',
+        'catatan_revisi_hasil',
         'catatan',
         'alasan_penolakan',
     ];
