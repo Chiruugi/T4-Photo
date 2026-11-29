@@ -45,4 +45,8 @@ class PaketLayanan extends Model
     {
         return round($this->harga * ($this->persentase_dp / 100));
     }
+
+    public const DP_MIN = 10;
+    public const DP_MAX = 50;
+    public const DP_LANGKAH = 5;
 }

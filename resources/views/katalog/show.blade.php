@@ -32,6 +32,12 @@
             <li aria-hidden="true">·</li>
             <li>{{ $fotografer->gaya_foto }}</li>
           @endif
+          @if($fotografer->pengalaman)
+            <li aria-hidden="true">·</li>
+            <li class="font-medium text-moss">
+              {{ is_numeric($fotografer->pengalaman) ? 'Pengalaman ' . $fotografer->pengalaman . ' tahun' : $fotografer->pengalaman }}
+            </li>
+          @endif
         </ul>
         <p class="mt-4 max-w-xl text-[11px] leading-relaxed text-ink/80">
           {{ $fotografer->deskripsi_bio ?: 'Fotografer terverifikasi di T4 Photo yang siap mengabadikan setiap momen spesial Anda.' }}
@@ -42,16 +48,16 @@
     <!-- Portofolio -->
     <h2 class="mt-14 font-serif text-2xl">Portofolio</h2>
     @php
-      $portofolio = is_array($fotografer->portofolio) ? $fotografer->portofolio : [];
+      $portofolio = is_array($fotografer->path_portofolio) ? $fotografer->path_portofolio : [];
     @endphp
 
     @if(count($portofolio) > 0)
-      <div class="mt-4 grid gap-4 sm:grid-cols-4">
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 items-start">
         @foreach($portofolio as $foto)
-          <div class="{{ $loop->first ? 'aspect-[16/9] sm:col-span-2' : 'aspect-[4/3]' }} overflow-hidden rounded-lg bg-stone sm:aspect-auto sm:h-[220px]">
+          <div class="{{ $loop->first ? 'sm:col-span-2' : '' }} overflow-hidden rounded-lg bg-stone">
             <img src="{{ asset('storage/' . $foto) }}"
                  alt="Portofolio {{ $fotografer->user->nama }}"
-                 class="h-full w-full object-cover transition duration-300 hover:scale-105" />
+                 class="w-full h-auto object-cover transition duration-300 hover:scale-105" />
           </div>
         @endforeach
       </div>

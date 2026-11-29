@@ -8,6 +8,7 @@ use App\Http\Controllers\Pelanggan\PembayaranController as PelangganPembayaranCo
 use App\Http\Controllers\Fotografer\DashboardController as FotograferDashboardController;
 use App\Http\Controllers\Fotografer\ProfilController as FotograferProfilController;
 use App\Http\Controllers\Fotografer\PaketController as FotograferPaketController;
+use App\Http\Controllers\Fotografer\HasilPesanController as FotograferHasilPesanController;
 use App\Http\Controllers\Fotografer\PemesananController as FotograferPemesananController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -61,13 +62,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Grup Rute Fotografer
 Route::middleware(['auth', 'role:fotografer'])->prefix('fotografer')->name('fotografer.')->group(function () {
     Route::get('/dashboard', [FotograferDashboardController::class, 'index'])->name('dashboard');
-
     Route::get('/profil/edit', [FotograferProfilController::class, 'edit'])->name('profil.edit');
     Route::put('/profil', [FotograferProfilController::class, 'update'])->name('profil.update');
-    Route::post('/profil/portofolio', [FotograferProfilController::class, 'uploadPortofolio'])->name('profil.uploadPortofolio');
     Route::delete('/profil/portofolio', [FotograferProfilController::class, 'deletePortofolio'])->name('profil.deletePortofolio');
 
-    Route::resource('paket', FotograferPaketController::class)->except(['show']);
+    Route::patch('/paket/{id}/status', [FotograferPaketController::class, 'toggleStatus'])->name('paket.toggleStatus');
+
+    Route::get('/pesanan', [FotograferHasilPesanController::class, 'index'])->name('hasilpesan.index');    
 
     Route::get('/pemesanan', [FotograferPemesananController::class, 'index'])->name('pemesanan.index');
     Route::get('/pemesanan/{id}', [FotograferPemesananController::class, 'show'])->name('pemesanan.show');
@@ -94,15 +95,9 @@ Route::middleware(['auth', 'role:pelanggan'])
 
 // Pengaman /profile bawaan Breeze agar pelanggan diarahkan ke pelanggan.dashboard
 Route::middleware('auth')->group(function () {
-    Route::get('/profile', function (\Illuminate\Http\Request $request) {
-        if ($request->user()->role === 'pelanggan') {
-            return redirect()->route('pelanggan.dashboard');
-        }
-        return app(ProfileController::class)->edit($request);
+    Route::get('/profile', function () {
+        return redirect()->route('dashboard');
     })->name('profile.edit');
-
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

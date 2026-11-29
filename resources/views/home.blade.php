@@ -26,35 +26,43 @@
 
   <!-- ============ FORM PENCARIAN ============ -->
   <section class="mx-auto max-w-[1120px] px-6 py-6">
-    <form class="grid items-end gap-4 rounded-lg bg-linen p-6 md:grid-cols-[1fr_1fr_1fr_auto] md:gap-8" action="{{ route('katalog.index') }}" method="get">
-      <label class="block">
-        <span class="text-[10px] tracking-wider text-ink/80">MOMEN ANDA</span>
-        <select name="layanan" class="mt-2 w-full appearance-none border-0 bg-transparent p-0 text-xs focus:ring-0">
-          <option value="">Pilih jenis layanan</option>
-          @foreach($listLayanan as $layanan)
-            <option value="{{ $layanan }}">{{ $layanan }}</option>
-          @endforeach
-        </select>
+    <form class="grid items-center gap-4 rounded-lg bg-linen p-6 md:grid-cols-[1fr_1fr_auto] md:gap-8"
+          action="{{ route('katalog.index') }}"
+          method="get">
+      <label class="block border-b border-stone pb-2 md:border-b-0 md:border-r md:pb-0 md:pr-6">
+        <span class="block text-[10px] font-medium tracking-wider text-ink/70">JENIS LAYANAN</span>
+        <div class="relative mt-2 flex items-center">
+          <select name="layanan"
+                  class="w-full cursor-pointer appearance-none border-0 bg-transparent bg-none p-0 pr-6 text-xs font-medium text-ink focus:ring-0">
+            <option value="">Semua jenis layanan</option>
+            @foreach($listLayanan as $layanan)
+              <option value="{{ $layanan }}" @selected(request('layanan') === $layanan)>{{ $layanan }}</option>
+            @endforeach
+          </select>
+          <svg class="pointer-events-none absolute right-0 h-4 w-4 text-ink/60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </div>
       </label>
+
       <label class="block">
-        <span class="text-[10px] tracking-wider text-ink/80">LOKASI</span>
-        <select name="kota" class="mt-2 w-full appearance-none border-0 bg-transparent p-0 text-xs focus:ring-0">
-          <option value="">Semua kota</option>
-          @foreach($listDomisili as $kota)
-            <option value="{{ $kota }}">{{ $kota }}</option>
-          @endforeach
-        </select>
+        <span class="block text-[10px] font-medium tracking-wider text-ink/70">LOKASI</span>
+        <div class="relative mt-2 flex items-center">
+          <select name="kota"
+                  class="w-full cursor-pointer appearance-none border-0 bg-transparent bg-none p-0 pr-6 text-xs font-medium text-ink focus:ring-0">
+            <option value="">Semua lokasi</option>
+            @foreach($listDomisili as $kota)
+              <option value="{{ $kota }}" @selected(request('kota') === $kota)>{{ $kota }}</option>
+            @endforeach
+          </select>
+          <svg class="pointer-events-none absolute right-0 h-4 w-4 text-ink/60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </div>
       </label>
-      <label class="block">
-        <span class="text-[10px] tracking-wider text-ink/80">JENIS FOTO</span>
-        <select name="gaya" class="mt-2 w-full appearance-none border-0 bg-transparent p-0 text-xs focus:ring-0">
-          <option value="">Pilih Jenis Foto</option>
-          @foreach($listGaya as $gaya)
-            <option value="{{ $gaya }}">{{ $gaya }}</option>
-          @endforeach
-        </select>
-      </label>
-      <button type="submit" class="rounded-md bg-olive px-8 py-3 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-wheat">
+
+      <button type="submit"
+              class="rounded-md bg-olive px-8 py-3 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-wheat">
         Cari fotografer
       </button>
     </form>
@@ -111,7 +119,7 @@
       <div class="mt-8 grid gap-6 md:grid-cols-3">
         @forelse($fotograferPilihan as $fg)
           @php
-            $cover = is_array($fg->path_portofolio) && count($fg->path_portofolio) > 0 ? $fg->path_portofolio[0] : null;
+            $cover = $fg->portofolio_tersedia[0] ?? null;
           @endphp
           <article class="overflow-hidden rounded-lg border border-stone bg-white">
             <div class="aspect-[16/9] overflow-hidden bg-stone">

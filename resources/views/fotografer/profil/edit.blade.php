@@ -1,144 +1,266 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold text-gray-800">Edit Profil</h2>
-    </x-slot>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kelola profil &amp; layanan — Ruang Fotografer T4 Photo</title>
 
-    <div class="py-8">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet" />
 
-            @if(session('success'))
-                <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm">
-                    {{ session('success') }}
-                </div>
-            @endif
-            @if(session('error'))
-                <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
-                    {{ session('error') }}
-                </div>
-            @endif
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-            <form method="POST" action="{{ route('fotografer.profil.update') }}" enctype="multipart/form-data"
-                  class="bg-white border border-[#F5EFE6] rounded-2xl shadow-sm p-6 space-y-5">
-                @csrf
-                @method('PUT')
+<body class="bg-paper font-sans text-ink antialiased">
+<div class="lg:grid lg:min-h-screen lg:grid-cols-[213px_1fr]">
 
-                <h3 class="font-semibold text-gray-800 border-b border-[#F5EFE6] pb-3">Informasi Akun</h3>
+  @include('fotografer.partials.sidebar')
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                        <input type="text" name="nama" value="{{ old('nama', auth()->user()->nama) }}"
-                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 @error('nama') border-red-400 @enderror">
-                        @error('nama')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nomor WhatsApp</label>
-                        <input type="text" name="no_whatsapp" value="{{ old('no_whatsapp', auth()->user()->no_whatsapp) }}"
-                               placeholder="08xxxxxxxxxx"
-                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 @error('no_whatsapp') border-red-400 @enderror">
-                        @error('no_whatsapp')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
-                    </div>
-                </div>
+  <main class="space-y-5 px-6 py-8 lg:px-8">
+    @php
+      $pakets      = $pakets->take(2); // setiap fotografer hanya punya 2 paket
+      $portofolio = $profil->portofolio_tersedia;
+      $dpMin    = \App\Models\PaketLayanan::DP_MIN;
+      $dpMax    = \App\Models\PaketLayanan::DP_MAX;
+      $dpLangkah = \App\Models\PaketLayanan::DP_LANGKAH;
+      $inputClass  = 'w-full rounded-md border border-stone bg-paper px-4 py-3 text-xs placeholder:text-ink/70 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive';
+    @endphp
 
-                <h3 class="font-semibold text-gray-800 border-b border-[#F5EFE6] pb-3 pt-2">Profil Fotografer</h3>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Layanan</label>
-                        <input type="text" name="jenis_layanan" value="{{ old('jenis_layanan', $profil->jenis_layanan) }}"
-                               placeholder="Contoh: Wisuda, Pernikahan, Komersial"
-                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300 @error('jenis_layanan') border-red-400 @enderror">
-                        @error('jenis_layanan')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Lokasi Domisili</label>
-                        <input type="text" name="lokasi_domisili" value="{{ old('lokasi_domisili', $profil->lokasi_domisili) }}"
-                               placeholder="Contoh: Jakarta Selatan"
-                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Gaya Foto</label>
-                        <input type="text" name="gaya_foto" value="{{ old('gaya_foto', $profil->gaya_foto) }}"
-                               placeholder="Contoh: Natural, Cinematic, Dark Moody"
-                               class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Bio / Deskripsi</label>
-                        <textarea name="deskripsi_bio" rows="4"
-                                  placeholder="Ceritakan tentang dirimu, pengalaman, dan keahlianmu..."
-                                  class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300">{{ old('deskripsi_bio', $profil->deskripsi_bio) }}</textarea>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Foto Profil</label>
-                    @if($profil->path_foto_profil)
-                        <div class="mb-3">
-                            <img src="{{ Storage::url($profil->path_foto_profil) }}" alt="Foto Profil"
-                                 class="w-24 h-24 rounded-xl object-cover border border-[#F5EFE6]">
-                        </div>
-                    @endif
-                    <input type="file" name="foto_profil" accept=".jpg,.jpeg,.png,.webp"
-                           class="text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-amber-50 file:text-amber-800 hover:file:bg-amber-100 @error('foto_profil') border border-red-400 rounded-lg @enderror">
-                    <p class="text-xs text-gray-400 mt-1">JPG, PNG, atau WebP. Maks 3MB.</p>
-                    @error('foto_profil')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="pt-2">
-                    <button type="submit"
-                            class="bg-amber-800 text-white font-medium text-sm px-6 py-2.5 rounded-lg hover:bg-amber-900 transition-colors">
-                        Simpan Perubahan
-                    </button>
-                </div>
-            </form>
-
-            <div class="bg-white border border-[#F5EFE6] rounded-2xl shadow-sm overflow-hidden">
-                <div class="bg-[#FAF8F5] px-5 py-3 border-b border-[#F5EFE6]">
-                    <h3 class="font-semibold text-gray-800 text-sm">Galeri Portofolio</h3>
-                </div>
-                <div class="p-5 space-y-5">
-
-                    @if($profil->path_portofolio && count($profil->path_portofolio) > 0)
-                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                            @foreach($profil->path_portofolio as $path)
-                                <div class="relative group aspect-square rounded-xl overflow-hidden border border-[#F5EFE6]">
-                                    <img src="{{ asset('storage/' . $path) }}" alt="Portofolio"
-                                         class="w-full h-full object-cover">
-                                    <form action="{{ route('fotografer.profil.portofolio.destroy') }}" method="POST"
-                                          onsubmit="return confirm('Yakin ingin menghapus foto portofolio ini?')"
-                                          class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        @csrf
-                                        @method('DELETE')
-                                        <input type="hidden" name="path" value="{{ $path }}">
-                                        <button type="submit"
-                                                class="px-2 py-1 text-xs text-white bg-red-600 rounded hover:bg-red-700">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <p class="text-sm text-gray-400">Belum ada foto portofolio.</p>
-                    @endif
-
-                    <form method="POST" action="{{ route('fotografer.profil.uploadPortofolio') }}"
-                          enctype="multipart/form-data" class="border-t border-[#F5EFE6] pt-5 space-y-3">
-                        @csrf
-                        <label class="block text-sm font-medium text-gray-700">Tambah Foto Portofolio</label>
-                        <input type="file" name="foto_portofolio[]" multiple accept=".jpg,.jpeg,.png,.webp"
-                               class="text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-amber-50 file:text-amber-800 hover:file:bg-amber-100 @error('foto_portofolio') border border-red-400 rounded-lg @enderror">
-                        <p class="text-xs text-gray-400">JPG, PNG, atau WebP. Maks 5MB per foto. Bisa pilih banyak sekaligus.</p>
-                        @error('foto_portofolio')<p class="text-red-600 text-xs">{{ $message }}</p>@enderror
-                        @error('foto_portofolio.*')<p class="text-red-600 text-xs">{{ $message }}</p>@enderror
-                        <button type="submit"
-                                class="bg-amber-800 text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-amber-900 transition-colors">
-                            Upload Foto
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-        </div>
+    <div class="mb-8 flex items-start justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-3xl">Kelola profil &amp; layanan</h1>
+      </div>
+      <button type="submit" form="form-profil"
+              class="shrink-0 rounded-md bg-olive px-9 py-3 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2">
+        Simpan perubahan
+      </button>
     </div>
-</x-app-layout>
+
+    @if (session('success'))
+      <div class="rounded-md bg-leaf px-4 py-3 text-xs text-moss" role="status">{{ session('success') }}</div>
+    @endif
+
+    @if (session('error'))
+      <div class="rounded-md bg-linen px-4 py-3 text-xs text-clay" role="alert">{{ session('error') }}</div>
+    @endif
+
+    @if ($errors->any())
+      <div class="rounded-md bg-linen px-4 py-3 text-xs text-clay" role="alert">
+        Perubahan belum tersimpan. Periksa kembali isian yang bertanda merah di bawah.
+      </div>
+    @endif
+
+    <form id="form-profil" action="{{ route('fotografer.profil.update') }}" method="post" enctype="multipart/form-data" class="space-y-5">
+      @csrf
+      @method('PUT')
+
+      {{-- ===== Informasi profil ===== --}}
+      <section class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-profil">
+        <h2 id="judul-profil" class="text-xl font-medium">Informasi profil</h2>
+
+        <div class="mt-5 flex items-center gap-4">
+          <div class="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-stone">
+            @if ($profil->foto_profil_url)
+              <img src="{{ $profil->foto_profil_url }}" alt="Foto profil" class="h-full w-full object-cover" />
+            @endif
+          </div>
+          <label class="cursor-pointer rounded-md border border-stone bg-paper px-5 py-3 text-xs transition hover:bg-linen focus-within:ring-2 focus-within:ring-moss">
+            Ubah foto profil
+            <input type="file" name="foto_profil" accept="image/*" class="sr-only" />
+          </label>
+        </div>
+        @error('foto_profil')
+          <p class="mt-2 text-[11px] text-clay">{{ $message }}</p>
+        @enderror
+
+        <div class="mt-5 grid gap-5 md:grid-cols-3">
+          <div>
+            <label for="nama" class="mb-2 block text-[11px] font-medium">Nama fotografer</label>
+            <input id="nama" name="nama" type="text" value="{{ old('nama', auth()->user()->nama) }}" class="{{ $inputClass }}" />
+            @error('nama') <p class="mt-2 text-[11px] text-clay">{{ $message }}</p> @enderror
+          </div>
+          <div>
+            <label for="lokasi_domisili" class="mb-2 block text-[11px] font-medium">Domisili</label>
+            <input id="lokasi_domisili" name="lokasi_domisili" type="text" value="{{ old('lokasi_domisili', $profil->lokasi_domisili) }}" class="{{ $inputClass }}" />
+            @error('lokasi_domisili') <p class="mt-2 text-[11px] text-clay">{{ $message }}</p> @enderror
+          </div>
+          <div>
+            <label for="no_whatsapp" class="mb-2 block text-[11px] font-medium">Nomor WhatsApp aktif</label>
+            <input id="no_whatsapp" name="no_whatsapp" type="tel" inputmode="tel" value="{{ old('no_whatsapp', auth()->user()->no_whatsapp) }}" class="{{ $inputClass }}" />
+            @error('no_whatsapp') <p class="mt-2 text-[11px] text-clay">{{ $message }}</p> @enderror
+          </div>
+        </div>
+
+        <div class="mt-5 grid gap-5 md:grid-cols-[1fr_1fr_2fr]">
+          <div>
+            <label for="pengalaman" class="mb-2 block text-[11px] font-medium">Pengalaman</label>
+            <input id="pengalaman" name="pengalaman" type="text" value="{{ old('pengalaman', $profil->pengalaman) }}" class="{{ $inputClass }}" />
+            @error('pengalaman') <p class="mt-2 text-[11px] text-clay">{{ $message }}</p> @enderror
+          </div>
+          <div>
+            <label for="gaya_foto" class="mb-2 block text-[11px] font-medium">Gaya foto</label>
+            <input id="gaya_foto" name="gaya_foto" type="text" value="{{ old('gaya_foto', $profil->gaya_foto) }}" class="{{ $inputClass }}" />
+            @error('gaya_foto') <p class="mt-2 text-[11px] text-clay">{{ $message }}</p> @enderror
+          </div>
+          <div>
+            <label for="deskripsi_bio" class="mb-2 block text-[11px] font-medium">Bio fotografer</label>
+            <textarea id="deskripsi_bio" name="deskripsi_bio" rows="3" class="{{ $inputClass }}">{{ old('deskripsi_bio', $profil->deskripsi_bio) }}</textarea>
+            @error('deskripsi_bio') <p class="mt-2 text-[11px] text-clay">{{ $message }}</p> @enderror
+          </div>
+        </div>
+      </section>
+
+      {{-- ===== Portofolio ===== --}}
+      <section class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-portofolio">
+        <h2 id="judul-portofolio" class="text-xl font-medium">Portofolio</h2>
+
+        <div class="mt-5 grid gap-5 md:grid-cols-3">
+          @for ($i = 0; $i < 3; $i++)
+            @php $path = $portofolio[$i] ?? null; @endphp
+            <figure class="overflow-hidden rounded-lg border border-stone bg-paper" data-slot-portofolio>
+              <div class="aspect-[16/9] bg-stone">
+                <img @if ($path) src="{{ asset('storage/' . $path) }}" @endif
+                    alt="Portofolio {{ $i + 1 }}"
+                    class="h-full w-full object-cover {{ $path ? '' : 'hidden' }}"
+                    data-preview />
+              </div>
+              <figcaption class="grid grid-cols-2 gap-3 p-2.5">
+                <label class="cursor-pointer rounded-md border border-stone bg-paper px-3 py-3 text-xs transition hover:bg-linen focus-within:ring-2 focus-within:ring-moss">
+                  {{ $path ? 'Ganti foto' : 'Tambah foto' }}
+                  <input type="file" name="portofolio[{{ $i }}]" accept="image/jpeg,image/png,image/webp" class="sr-only" data-input-portofolio />
+                </label>
+                @if ($path)
+                  <button type="submit" form="hapus-portofolio-{{ $i }}"
+                          onclick="return confirm('Hapus foto portofolio ini?')"
+                          class="rounded-md border border-stone bg-paper px-3 py-3 text-left text-xs text-clay transition hover:bg-linen">
+                    Hapus
+                  </button>
+                @endif
+              </figcaption>
+              @error('portofolio.' . $i)
+                <p class="px-2.5 pb-2.5 text-[11px] text-clay">{{ $message }}</p>
+              @enderror
+            </figure>
+          @endfor
+        </div>
+
+        <p class="mt-4 text-[10px] text-smoke">JPG, PNG, WEBP · Maks. 5 MB/foto · 3 foto. Perubahan portofolio tidak mengubah tautan hasil pesanan.</p>
+      </section>
+
+      {{-- ===== Paket layanan ===== --}}
+      <section class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-paket">
+        <h2 id="judul-paket" class="text-xl font-medium">Paket layanan</h2>
+        <p class="mt-2 text-[11px] text-smoke">Dua paket layanan Anda. Hanya paket aktif yang tampil pada profil publik.</p>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-2">
+          @forelse ($pakets as $paket)
+            @php
+              $id          = $paket->id;
+              $aktif       = $paket->status_paket === 'aktif';
+              $hargaTampil = 'Rp' . number_format((float) old("paket.$id.harga", $paket->harga), 0, ',', '.');
+              $dpTerpilih = (int) old("paket.$id.persentase_dp", $paket->persentase_dp);
+              $dpValid    = $dpTerpilih >= $dpMin && $dpTerpilih <= $dpMax;
+              $opsiDp     = collect(range($dpMin, $dpMax, $dpLangkah));
+              if ($dpValid && ! $opsiDp->contains($dpTerpilih)) {
+                  $opsiDp = $opsiDp->push($dpTerpilih)->sort()->values();
+              }
+            @endphp
+            <article class="rounded-lg border border-stone bg-paper p-5 {{ $aktif ? '' : 'opacity-70' }}">
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="font-serif text-2xl">{{ $paket->nama_paket }}</h3>
+                @unless ($aktif)
+                  <span class="rounded-md bg-linen px-3 py-1 text-[10px] text-smoke">Nonaktif</span>
+                @endunless
+              </div>
+
+              <div class="mt-4 grid grid-cols-[1.6fr_1fr_1fr] gap-3">
+                <div>
+                  <label for="paket-{{ $id }}-harga" class="mb-2 block text-[11px] font-medium">Harga paket</label>
+                  <input id="paket-{{ $id }}-harga" name="paket[{{ $id }}][harga]" type="text" inputmode="numeric"
+                         value="{{ $hargaTampil }}" class="{{ $inputClass }}" />
+                </div>
+                <div>
+                  <label for="paket-{{ $id }}-jam" class="mb-2 block text-[11px] font-medium">Durasi (jam)</label>
+                  <input id="paket-{{ $id }}-jam" name="paket[{{ $id }}][durasi_jam]" type="number" min="1"
+                         value="{{ old("paket.$id.durasi_jam", $paket->durasi_jam) }}" class="{{ $inputClass }}" />
+                </div>
+                <div>
+                  <label for="paket-{{ $id }}-foto" class="mb-2 block text-[11px] font-medium">Foto edit</label>
+                  <input id="paket-{{ $id }}-foto" name="paket[{{ $id }}][jumlah_foto_edit]" type="number" min="1"
+                         value="{{ old("paket.$id.jumlah_foto_edit", $paket->jumlah_foto_edit) }}" class="{{ $inputClass }}" />
+                </div>
+              </div>
+
+              <div class="mt-4 w-40">
+                <label for="paket-{{ $id }}-dp" class="mb-2 block text-[11px] font-medium">Persentase DP</label>
+                <div class="mt-4 w-40">
+                  <label for="paket-{{ $id }}-dp" class="mb-2 block text-[11px] font-medium">Persentase DP</label>
+                  <select id="paket-{{ $id }}-dp" name="paket[{{ $id }}][persentase_dp]" required class="{{ $inputClass }}">
+                    @unless ($dpValid)
+                      <option value="" selected disabled>Pilih DP</option>
+                    @endunless
+                    @foreach ($opsiDp as $opsi)
+                      <option value="{{ $opsi }}" @selected($dpValid && $dpTerpilih === $opsi)>{{ $opsi }}%</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <label for="paket-{{ $id }}-desc" class="mb-2 block text-[11px] font-medium">Deskripsi paket</label>
+                <textarea id="paket-{{ $id }}-desc" name="paket[{{ $id }}][deskripsi]" rows="3" class="{{ $inputClass }}">{{ old("paket.$id.deskripsi", $paket->deskripsi) }}</textarea>
+              </div>
+
+              @foreach (['harga', 'durasi_jam', 'jumlah_foto_edit', 'persentase_dp', 'deskripsi'] as $kolom)
+                @error("paket.$id.$kolom")
+                  <p class="mt-2 text-[11px] text-clay">{{ $message }}</p>
+                @enderror
+              @endforeach
+
+              <button type="submit" form="form-status-{{ $id }}"
+                      class="mt-4 w-full rounded-md border border-stone bg-paper px-6 py-3 text-xs transition hover:bg-linen focus:outline-none focus-visible:ring-2 focus-visible:ring-moss">
+                {{ $aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+              </button>
+            </article>
+          @empty
+            <p class="text-xs text-smoke">Paket layanan belum tersedia.</p>
+          @endforelse
+        </div>
+
+        <p class="mt-4 text-[10px] text-smoke">Harga wajib lebih dari Rp0. DP ditetapkan {{ $dpMin }}%–{{ $dpMax }}% dari harga paket. Paket nonaktif tidak dapat dipesan, tetapi pesanan yang sedang berjalan tetap dapat diselesaikan.</p>      </section>
+    </form>
+
+    {{-- Form tersembunyi di luar form utama (tombol memakai atribut form="...") --}}
+    @foreach ($pakets as $paket)
+      <form id="form-status-{{ $paket->id }}" action="{{ route('fotografer.paket.toggleStatus', $paket->id) }}" method="post" class="hidden">
+        @csrf
+        @method('PATCH')
+      </form>
+    @endforeach
+
+    @foreach (array_slice($portofolio, 0, 3, true) as $i => $path)
+      <form id="hapus-portofolio-{{ $i }}" action="{{ route('fotografer.profil.deletePortofolio') }}" method="post" class="hidden">
+        @csrf
+        @method('DELETE')
+        <input type="hidden" name="path" value="{{ $path }}" />
+      </form>
+    @endforeach
+  </main>
+
+</div>
+<script>
+  document.querySelectorAll('[data-slot-portofolio]').forEach(function (slot) {
+    var input = slot.querySelector('[data-input-portofolio]');
+    var img = slot.querySelector('[data-preview]');
+
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('hidden');
+    });
+  });
+</script>
+</body>
+</html>
