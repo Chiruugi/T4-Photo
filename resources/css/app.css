@@ -10,8 +10,6 @@ html { scroll-behavior: smooth; }
 /* ---------- FAQ (<details>) ---------- */
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
-details[open] .faq-plus { display: none; }
-details:not([open]) .faq-minus { display: none; }
 
 /* ---------- Checkbox kustom (filter katalog) ---------- */
 .check {

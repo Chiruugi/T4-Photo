@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
 @section('title', 'T4 Photo — Momen berlalu. Kenangan tinggal.')
-
+@include('layouts.favicons')
 @section('content')
 <main>
   <!-- ============ HERO ============ -->
@@ -143,6 +143,26 @@
   </section>
 
   <!-- ============ FOTOGRAFER PILIHAN ============ -->
+  <style>
+    /* Kartu fotografer muncul seperti pop up kecil saat terlihat di layar */
+    @keyframes popIn {
+      0%   { opacity: 0; transform: translateY(18px) scale(.9); }
+      60%  { opacity: 1; transform: translateY(-4px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-card {
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+      will-change: transform;
+    }
+    .pop-ready .pop-card:not(.is-visible) { opacity: 0; }
+    .pop-ready .pop-card.is-visible {
+      animation: popIn .6s cubic-bezier(.22,1,.36,1) backwards;
+      animation-delay: calc(var(--i, 0) * 130ms);
+    }
+    .pop-card:hover { transform: translateY(-5px) scale(1.015); box-shadow: 0 14px 30px -12px rgba(41,45,38,.28); }
+    .pop-img { transition: transform .6s cubic-bezier(.22,1,.36,1); }
+    .pop-card:hover .pop-img { transform: scale(1.06); }
+  </style>
  <section id="fotografer">
   <div class="mx-auto max-w-[1120px] px-6 py-12">
       <div class="flex items-end justify-between">
@@ -153,15 +173,15 @@
         <a href="{{ route('katalog.index') }}" class="rounded-md border border-line bg-white px-4 py-2 text-xs transition hover:bg-mist">Semua fotografer ↗</a>
       </div>
 
-      <div class="mt-8 grid gap-6 md:grid-cols-3">
+      <div id="fotografer-grid" class="mt-8 grid gap-6 md:grid-cols-3">
         @forelse($fotograferPilihan as $fg)
           @php
             $cover = $fg->portofolio_tersedia[0] ?? null;
           @endphp
-          <article class="overflow-hidden rounded-lg border border-stone bg-white">
+          <article class="pop-card overflow-hidden rounded-lg border border-stone bg-white" style="--i: {{ $loop->index }}">
             <div class="aspect-[16/9] overflow-hidden bg-stone">
               @if($cover)
-                <img src="{{ asset('storage/' . $cover) }}" alt="{{ $fg->user->nama }}" class="h-full w-full object-cover" />
+                <img src="{{ asset('storage/' . $cover) }}" alt="{{ $fg->user->nama }}" class="pop-img h-full w-full object-cover" />
               @endif
             </div>
             <div class="p-4">
@@ -188,6 +208,25 @@
       </div>
     </div>
   </section>
+
+  <script>
+    (function () {
+      var grid = document.getElementById('fotografer-grid');
+      if (!grid) return;
+      var cards = grid.querySelectorAll('.pop-card');
+      if (!cards.length) return;
+      if (!('IntersectionObserver' in window)) return; // tanpa observer: kartu tetap tampil biasa
+      grid.classList.add('pop-ready');
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('is-visible');
+          io.unobserve(en.target);
+        });
+      }, { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
+      cards.forEach(function (c) { io.observe(c); });
+    })();
+  </script>
 
   <!-- ============ CARA MEMESAN ============ -->
   <section class="mx-auto max-w-[1120px] px-6 py-14">
@@ -250,46 +289,116 @@
   </section>
 
   <!-- ============ FAQ ============ -->
-  <section id="faq" class="mx-auto max-w-[1120px] px-6 py-14">
-    <div class="grid gap-10 md:grid-cols-[1fr_1.4fr]">
+  <style>
+    .faq-summary {
+      display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1.5rem;
+      padding: 1.25rem 0; text-align: left; cursor: pointer;
+      background: none; border: 0; color: inherit; font: inherit;
+      font-size: 0.75rem; line-height: 1.5; font-weight: 500;
+      transition: opacity .2s ease;
+    }
+    .faq-summary:hover { opacity: .65; }
+    .faq-summary:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+    /* Ikon + berubah menjadi − */
+    .faq-icon {
+      position: relative; flex: none; width: 22px; height: 22px;
+      border: 1px solid currentColor; border-radius: 9999px; opacity: .45;
+      transition: transform .4s cubic-bezier(.4,0,.2,1), opacity .3s ease;
+    }
+    .faq-icon::before, .faq-icon::after {
+      content: ""; position: absolute; left: 50%; top: 50%;
+      width: 8px; height: 1px; background: currentColor;
+      transform: translate(-50%, -50%);
+      transition: transform .4s cubic-bezier(.4,0,.2,1);
+    }
+    .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+    .faq-item.is-open .faq-icon { transform: rotate(180deg); opacity: 1; }
+    .faq-item.is-open .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+
+    /* Box jawaban membuka ke bawah secara halus */
+    .faq-content {
+      display: grid; grid-template-rows: 0fr; visibility: hidden;
+      transition: grid-template-rows .45s cubic-bezier(.4,0,.2,1), visibility 0s linear .45s;
+    }
+    .faq-item.is-open .faq-content {
+      grid-template-rows: 1fr; visibility: visible;
+      transition: grid-template-rows .45s cubic-bezier(.4,0,.2,1), visibility 0s;
+    }
+    .faq-inner {
+      min-height: 0; overflow: hidden; opacity: 0; transform: translateY(-6px);
+      transition: opacity .35s ease, transform .45s cubic-bezier(.4,0,.2,1);
+    }
+    .faq-item.is-open .faq-inner { opacity: 1; transform: translateY(0); transition-delay: .08s; }
+    .faq-answer { max-width: 34rem; padding: 0 2.75rem 1.5rem 0; font-size: 11px; line-height: 1.625; }
+  </style>
+
+  <section id="faq" class="mx-auto max-w-[1120px] px-6 pb-6 pt-12 md:pb-8">
+    <div class="grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-10">
       <div>
         <p class="text-[10px] tracking-wider">MASIH INGIN TAHU?</p>
         <h2 class="mt-5 font-serif text-4xl leading-snug">Sebelum Anda<br />memesan.</h2>
-        <p class="mt-5 max-w-[200px] text-[11px] leading-relaxed text-ink/70">Jawaban untuk pertanyaan yang sering ditanyakan tentang T4 Photo.</p>
+        <p class="mt-5 max-w-[240px] text-[11px] leading-relaxed text-ink/70">Jawaban untuk pertanyaan yang sering ditanyakan tentang T4 Photo.</p>
       </div>
 
-      <div class="divide-y divide-line">
-        <details open class="py-4">
-          <summary class="flex cursor-pointer items-center justify-between text-xs font-medium">
-            Apakah saya bisa melihat portofolio tanpa akun?
-            <span class="faq-minus">−</span><span class="faq-plus">+</span>
-          </summary>
-          <p class="mt-3 text-[11px] leading-relaxed text-ink/70">Bisa. Jelajahi katalog dan profil secara bebas. Anda hanya perlu masuk atau mendaftar saat mengajukan pemesanan.</p>
-        </details>
-        <details class="py-4">
-          <summary class="flex cursor-pointer items-center justify-between text-xs font-medium">
-            Kapan saya bisa menghubungi fotografer?
-            <span class="faq-minus">−</span><span class="faq-plus">+</span>
-          </summary>
-          <p class="mt-3 text-[11px] leading-relaxed text-ink/70">Setelah Anda mengirim formulir pengajuan pemesanan, tombol menuju WhatsApp fotografer akan langsung muncul di halaman detail pesanan Anda.</p>
-        </details>
-        <details class="py-4">
-          <summary class="flex cursor-pointer items-center justify-between text-xs font-medium">
-            Bagaimana pembayaran DP dan pelunasan?
-            <span class="faq-minus">−</span><span class="faq-plus">+</span>
-          </summary>
-          <p class="mt-3 text-[11px] leading-relaxed text-ink/70">Setelah fotografer menyetujui pesanan, tagihan DP diterbitkan. Anda mengunggah bukti transfer DP untuk diverifikasi admin sebelum sesi, lalu mengunggah bukti pelunasan setelah sesi selesai.</p>
-        </details>
-        <details class="py-4">
-          <summary class="flex cursor-pointer items-center justify-between text-xs font-medium">
-            Bagaimana saya menerima hasil foto?
-            <span class="faq-minus">−</span><span class="faq-plus">+</span>
-          </summary>
-          <p class="mt-3 text-[11px] leading-relaxed text-ink/70">Fotografer mengunggah tautan Google Drive hasil foto ke sistem. Setelah hasil diperiksa admin dan pelunasan diverifikasi, tautan unduhan akan terbuka di halaman detail pesanan Anda.</p>
-                    </details>
+      <div id="faq-list" class="divide-y divide-line border-y border-line">
+        <div class="faq-item is-open">
+          <button type="button" class="faq-summary" id="faq-q1" aria-expanded="true" aria-controls="faq-a1">
+            <span>Apakah saya bisa melihat portofolio tanpa akun?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-content" id="faq-a1" role="region" aria-labelledby="faq-q1">
+            <div class="faq-inner">
+              <p class="faq-answer text-ink/70">Bisa. Jelajahi katalog dan profil secara bebas. Anda hanya perlu masuk atau mendaftar saat mengajukan pemesanan.</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-summary" id="faq-q2" aria-expanded="false" aria-controls="faq-a2">
+            <span>Kapan saya bisa menghubungi fotografer?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-content" id="faq-a2" role="region" aria-labelledby="faq-q2">
+            <div class="faq-inner">
+              <p class="faq-answer text-ink/70">Setelah Anda mengirim formulir pengajuan pemesanan, tombol menuju WhatsApp fotografer akan langsung muncul di halaman detail pesanan Anda.</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-summary" id="faq-q3" aria-expanded="false" aria-controls="faq-a3">
+            <span>Bagaimana pembayaran DP dan pelunasan?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-content" id="faq-a3" role="region" aria-labelledby="faq-q3">
+            <div class="faq-inner">
+              <p class="faq-answer text-ink/70">Setelah fotografer menyetujui pesanan, tagihan DP diterbitkan. Anda mengunggah bukti transfer DP untuk diverifikasi admin sebelum sesi, lalu mengunggah bukti pelunasan setelah sesi selesai.</p>
+            </div>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-summary" id="faq-q4" aria-expanded="false" aria-controls="faq-a4">
+            <span>Bagaimana saya menerima hasil foto?</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-content" id="faq-a4" role="region" aria-labelledby="faq-q4">
+            <div class="faq-inner">
+              <p class="faq-answer text-ink/70">Fotografer mengunggah tautan Google Drive hasil foto ke sistem. Setelah hasil diperiksa admin dan pelunasan diverifikasi, tautan unduhan akan terbuka di halaman detail pesanan Anda.</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
+
+  <script>
+    document.getElementById('faq-list')?.addEventListener('click', function (e) {
+      var btn = e.target.closest('.faq-summary');
+      if (!btn) return;
+      var item = btn.closest('.faq-item');
+      var open = item.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  </script>
   </div>{{-- tutup background beranda --}}
 </main>
 @endsection

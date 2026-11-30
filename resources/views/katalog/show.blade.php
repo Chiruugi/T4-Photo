@@ -1,5 +1,5 @@
 @extends('layouts.public')
-
+@include('layouts.favicons')
 @section('title', $fotografer->user->nama . ' — Fotografer T4 Photo')
 @section('header_class', 'border-b border-stone bg-paper')
 
@@ -33,9 +33,6 @@
   <span class="blob blob-2" aria-hidden="true"></span>
   <span class="blob blob-3" aria-hidden="true"></span>
   <span class="blob blob-4" aria-hidden="true"></span>
-
-  <section class="mx-auto max-w-[1120px] px-6 ...">
-    <h1>Cari fotografer</h1>
 
   <!-- ============ PROFIL ============ -->
   <section class="mx-auto max-w-[1120px] px-6 pb-14 pt-14">

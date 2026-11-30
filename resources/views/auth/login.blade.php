@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet" />
-
+  @include('layouts.favicons')
   @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -43,7 +43,7 @@
 
       <!-- Tab Daftar / Masuk -->
       <nav class="mt-8 flex gap-3" aria-label="Pilih halaman akun">
-        <a href="{{ route('register') }}" class="flex-1 rounded-md border border-stone bg-paper px-4 py-2.5 text-center text-xs hover:bg-linen">Daftar</a>
+        <a href="{{ route('register') }}" class="flex-1 rounded-md border border-stone bg-paper px-4 py-3 text-center text-xs hover:bg-linen">Daftar</a>
         <a href="{{ route('login') }}" class="flex-1 rounded-md bg-olive px-4 py-3 text-center text-xs text-white" aria-current="page">Masuk</a>
       </nav>
 
@@ -74,14 +74,29 @@
           @enderror
         </div>
 
+        @php
+          $waAdminRaw = \App\Models\User::where('role', 'admin')
+              ->where('is_active', true)
+              ->value('no_whatsapp') ?? '6281200000001';
+          $waAdmin = preg_replace('/[^0-9]/', '', $waAdminRaw);
+          if (str_starts_with($waAdmin, '0')) {
+              $waAdmin = '62' . substr($waAdmin, 1);
+          }
+          $infoEmail = old('email') ? ' (Email: ' . old('email') . ')' : '';
+          $pesanLupaSandi = urlencode("Halo Admin T4 Photo, saya lupa kata sandi akun saya{$infoEmail}. Mohon bantuan untuk reset kata sandi.");
+        @endphp
+
         <div class="mt-5 flex items-center justify-between text-[11px]">
           <label class="flex items-center gap-2 text-ink/80">
             <input type="checkbox" name="remember" class="check shrink-0" />
             <span>Ingat saya</span>
           </label>
-          @if(Route::has('password.request'))
-            <a href="{{ route('password.request') }}" class="text-moss hover:underline">Lupa kata sandi?</a>
-          @endif
+          <a href="https://wa.me/{{ $waAdmin }}?text={{ $pesanLupaSandi }}"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="text-moss hover:underline">
+            Lupa kata sandi?
+          </a>
         </div>
 
         <button type="submit" class="mt-6 flex w-full items-center justify-between rounded-md bg-olive px-4 py-3.5 text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 focus-visible:ring-offset-paper">

@@ -1,5 +1,5 @@
 @extends('layouts.public')
-
+@include('layouts.favicons')
 @section('title', 'Akun saya — T4 Photo')
 @section('header_class', 'border-b border-stone bg-paper')
 

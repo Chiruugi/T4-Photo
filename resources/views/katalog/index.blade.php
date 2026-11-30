@@ -1,13 +1,73 @@
 @extends('layouts.public')
-
+@include('layouts.favicons')
 @section('title', 'Cari fotografer — T4 Photo')
 @section('header_class', 'border-b border-stone bg-paper')
 
 @section('content')
+  <!-- ============ AREA BACKGROUND ANIMASI (sama seperti beranda) ============ -->
+  <style>
+  .bg-anim .blob {
+    position: absolute;
+    z-index: -10;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: .55;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .bg-anim .blob-1 { width: 480px; height: 480px; top: 2%;  left: -120px;  background: #cfd9b6; animation: blobA 18s ease-in-out infinite; }
+  .bg-anim .blob-2 { width: 540px; height: 540px; top: 18%; right: -150px; background: #e8dcc0; animation: blobB 22s ease-in-out infinite; }
+  .bg-anim .blob-3 { width: 500px; height: 500px; top: 38%; left: -130px;  background: #bcc8a4; animation: blobC 26s ease-in-out infinite; }
+  .bg-anim .blob-4 { width: 520px; height: 520px; top: 55%; right: -140px; background: #cfd9b6; animation: blobA 24s ease-in-out infinite; }
+  .bg-anim .blob-5 { width: 500px; height: 500px; top: 72%; left: -120px;  background: #e8dcc0; animation: blobB 28s ease-in-out infinite; }
+  .bg-anim .blob-6 { width: 480px; height: 480px; top: 88%; right: -130px; background: #bcc8a4; animation: blobC 30s ease-in-out infinite; }
+
+  /* Pudar halus di bawah agar menyatu dengan warna footer (#FBF9F4) */
+  .bg-anim::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 280px;
+    z-index: -5;
+    pointer-events: none;
+    background: linear-gradient(to bottom,
+      rgba(251,249,244,0) 0%,
+      rgba(251,249,244,.35) 35%,
+      rgba(251,249,244,.75) 70%,
+      #FBF9F4 100%);
+  }
+  /* Pudar halus di atas agar menyatu dengan header */
+  .bg-anim::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 120px;
+    z-index: -5;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(251,249,244,0), #FBF9F4);
+  }
+
+  @keyframes blobA { 0%,100% { transform: translate(0,0) scale(1); }    50% { transform: translate(120px,70px) scale(1.15); } }
+  @keyframes blobB { 0%,100% { transform: translate(0,0) scale(1); }    50% { transform: translate(-110px,60px) scale(1.2); } }
+  @keyframes blobC { 0%,100% { transform: translate(0,0) scale(1); }    50% { transform: translate(90px,-70px) scale(1.1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-anim .blob { animation: none; }
+  }
+</style>
+
+  <div class="bg-anim relative isolate overflow-hidden">
+    <span class="blob blob-1" aria-hidden="true"></span>
+    <span class="blob blob-2" aria-hidden="true"></span>
+    <span class="blob blob-3" aria-hidden="true"></span>
+    <span class="blob blob-4" aria-hidden="true"></span>
+    <span class="blob blob-5" aria-hidden="true"></span>
+    <span class="blob blob-6" aria-hidden="true"></span>
+
 <main class="mx-auto max-w-[1120px] px-6">
 
   <!-- ============ JUDUL HALAMAN ============ -->
-  <section class="pb-10 pt-16">
+  <section class="pb-8 pt-12">
     <h1 class="font-serif text-4xl md:text-5xl">Cari fotografer</h1>
     <p class="mt-4 text-sm text-ink/70">Jelajahi fotografer terverifikasi, bandingkan portofolio, dan pilih paket yang sesuai.</p>
   </section>
@@ -142,4 +202,5 @@
     </section>
   </div>
 </main>
+  </div>{{-- tutup background animasi --}}
 @endsection

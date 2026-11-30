@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet" />
-
+  @include('layouts.favicons')
   @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -70,7 +70,7 @@
 
         <div class="mt-4">
           <label for="no_whatsapp" class="text-[11px] font-medium">Nomor WhatsApp Aktif</label>
-          <input id="no_whatsapp" name="no_whatsapp" type="tel" inputmode="numeric" value="{{ old('no_whatsapp') }}" autocomplete="tel" placeholder="08xxxxxxxxxx" required
+          <input id="no_whatsapp" name="no_whatsapp" type="tel" inputmode="numeric" value="{{ old('no_whatsapp') }}" autocomplete="tel" placeholder="628xxxxxxxxxx" required
                  class="mt-1.5 w-full rounded-md border border-stone bg-white px-4 py-2.5 text-xs placeholder:text-ink/60 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive" />
           @error('no_whatsapp')
             <p class="mt-1.5 text-[11px] text-red-600">{{ $message }}</p>
