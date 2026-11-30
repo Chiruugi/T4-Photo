@@ -202,10 +202,6 @@
             <dt class="text-[10px] text-smoke">Nominal tagihan</dt>
             <dd class="mt-2 text-2xl font-semibold text-olive">Rp{{ number_format((float) $tagihanAcuan, 0, ',', '.') }}</dd>
           </div>
-          <div>
-            <dt class="text-[10px] text-smoke">Nominal pada bukti</dt>
-            <dd class="mt-2 text-2xl font-semibold text-olive">Rp{{ number_format((float) $selectedTransaksi->total_bayar, 0, ',', '.') }}</dd>
-          </div>
         </dl>
 
         <form action="{{ route('admin.pembayaran.verifikasi', $selectedTransaksi->id) }}" method="POST" class="mt-8">

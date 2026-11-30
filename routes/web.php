@@ -50,7 +50,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     
     Route::get('/hasil', [AdminHasilController::class, 'index'])->name('hasil.index');
     Route::post('/hasil/{id}/periksa', [AdminHasilController::class, 'periksa'])->name('hasil.periksa');
-    Route::post('/hasil/{id}/kirim', [AdminHasilController::class, 'kirim'])->name('hasil.kirim');
 
     Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])->name('pembayaran.index');
     Route::post('/pembayaran/{id}/verifikasi', [AdminPembayaranController::class, 'verifikasi'])->name('pembayaran.verifikasi');

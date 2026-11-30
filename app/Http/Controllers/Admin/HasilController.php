@@ -24,12 +24,6 @@ class HasilController extends Controller
             ->where('status_booking', '!=', 'selesai')
             ->count();
 
-        $siapDikirimCount = Pemesanan::whereNotNull('link_hasil')
-            ->where('link_hasil', '!=', '')
-            ->where('status_invoice', 'lunas')
-            ->where('status_booking', '!=', 'selesai')
-            ->count();
-
         $query = Pemesanan::with(['pelanggan', 'fotografer', 'paketLayanan'])
             ->whereNotNull('link_hasil')
             ->where('link_hasil', '!=', '')
@@ -55,21 +49,11 @@ class HasilController extends Controller
             $selectedHasil = $antreanHasil->first();
         }
 
-        $siapDikirim = Pemesanan::with(['pelanggan', 'fotografer', 'paketLayanan'])
-            ->whereNotNull('link_hasil')
-            ->where('link_hasil', '!=', '')
-            ->where('status_invoice', 'lunas')
-            ->where('status_booking', '!=', 'selesai')
-            ->latest('updated_at')
-            ->first();
-
         return view('admin.hasil.index', compact(
             'perluDiperiksaCount',
             'perluPerbaikanCount',
-            'siapDikirimCount',
             'antreanHasil',
-            'selectedHasil',
-            'siapDikirim'
+            'selectedHasil'
         ));
     }
 
@@ -102,22 +86,5 @@ class HasilController extends Controller
         return redirect()
             ->route('admin.hasil.index', array_filter(['cari' => $request->get('cari')]))
             ->with('success', "Hasil foto {$pemesanan->nomor_invoice} dinyatakan sesuai dan siap ditagihkan pelunasan.");
-    }
-
-    public function kirim(int $id): RedirectResponse
-    {
-        $pemesanan = Pemesanan::findOrFail($id);
-
-        if ($pemesanan->status_invoice !== 'lunas' || empty($pemesanan->link_hasil)) {
-            return back()->withErrors(['kirim' => 'Tautan hasil hanya dapat dikirim setelah pembayaran lunas dan tautan hasil tersedia.']);
-        }
-
-        $pemesanan->update([
-            'status_booking' => 'selesai',
-        ]);
-
-        return redirect()
-            ->route('admin.hasil.index')
-            ->with('success', "Tautan hasil foto untuk {$pemesanan->nomor_invoice} berhasil dikirim ke pelanggan.");
     }
 }

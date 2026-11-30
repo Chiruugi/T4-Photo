@@ -40,7 +40,7 @@
     @endif
 
     <!-- Statistik -->
-    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Statistik">
+    <section class="grid gap-4 sm:grid-cols-2" aria-label="Statistik">
       <div class="rounded-lg bg-olive p-4">
         <p class="text-[10px] text-white/90">Perlu diperiksa</p>
         <p class="mt-5 text-3xl font-semibold text-white">{{ str_pad((string) $perluDiperiksaCount, 2, '0', STR_PAD_LEFT) }}</p>
@@ -48,10 +48,6 @@
       <div class="rounded-lg bg-cream p-4">
         <p class="text-[10px] text-smoke">Perlu perbaikan</p>
         <p class="mt-5 text-3xl font-semibold text-olive">{{ str_pad((string) $perluPerbaikanCount, 2, '0', STR_PAD_LEFT) }}</p>
-      </div>
-      <div class="rounded-lg bg-cream p-4">
-        <p class="text-[10px] text-smoke">Lunas, siap dikirim</p>
-        <p class="mt-5 text-3xl font-semibold text-olive">{{ str_pad((string) $siapDikirimCount, 2, '0', STR_PAD_LEFT) }}</p>
       </div>
     </section>
 
@@ -122,70 +118,44 @@
       </div>
     </section>
 
-    <!-- Panel Pemeriksaan & Siap Dikirim -->
-    <div class="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
-      <section id="periksa" class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-periksa">
-        @if ($selectedHasil)
-          <p class="text-[11px] text-smoke">#{{ str_pad((string) $selectedHasil->id, 5, '0', STR_PAD_LEFT) }} · {{ $selectedHasil->nomor_invoice }}</p>
-          <h2 id="judul-periksa" class="mt-3 font-serif text-3xl">{{ $selectedHasil->pelanggan->nama ?? '-' }}</h2>
-          <p class="mt-3 inline-block rounded-md bg-leaf px-3 py-1.5 text-[11px] text-moss"><span aria-hidden="true">✓</span> DP terverifikasi</p>
-          <p class="mt-4 text-xs leading-relaxed text-smoke">
-            {{ $selectedHasil->fotografer->nama ?? '-' }} · {{ $selectedHasil->paketLayanan->nama_paket ?? '-' }}<br />
-            Sesi {{ $selectedHasil->tanggal_pelaksanaan ? \Carbon\Carbon::parse($selectedHasil->tanggal_pelaksanaan)->translatedFormat('j F Y') : '-' }}
-            · {{ $selectedHasil->updated_at ? \Carbon\Carbon::parse($selectedHasil->updated_at)->translatedFormat('j F Y, H.i') . ' WIB' : '-' }}
-          </p>
+    <!-- Panel Pemeriksaan -->
+    <section id="periksa" class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-periksa">
+      @if ($selectedHasil)
+        <p class="text-[11px] text-smoke">#{{ str_pad((string) $selectedHasil->id, 5, '0', STR_PAD_LEFT) }} · {{ $selectedHasil->nomor_invoice }}</p>
+        <h2 id="judul-periksa" class="mt-3 font-serif text-3xl">{{ $selectedHasil->pelanggan->nama ?? '-' }}</h2>
+        <p class="mt-3 inline-block rounded-md bg-leaf px-3 py-1.5 text-[11px] text-moss"><span aria-hidden="true">✓</span> DP terverifikasi</p>
+        <p class="mt-4 text-xs leading-relaxed text-smoke">
+          {{ $selectedHasil->fotografer->nama ?? '-' }} · {{ $selectedHasil->paketLayanan->nama_paket ?? '-' }}<br />
+          Sesi {{ $selectedHasil->tanggal_pelaksanaan ? \Carbon\Carbon::parse($selectedHasil->tanggal_pelaksanaan)->translatedFormat('j F Y') : '-' }}
+          · {{ $selectedHasil->updated_at ? \Carbon\Carbon::parse($selectedHasil->updated_at)->translatedFormat('j F Y, H.i') . ' WIB' : '-' }}
+        </p>
 
-          <form action="{{ route('admin.hasil.periksa', $selectedHasil->id) }}" method="POST" class="mt-6">
-            @csrf
-            <input type="hidden" name="cari" value="{{ request('cari') }}">
+        <form action="{{ route('admin.hasil.periksa', $selectedHasil->id) }}" method="POST" class="mt-6">
+          @csrf
+          <input type="hidden" name="cari" value="{{ request('cari') }}">
 
-            <label for="catatan" class="mb-2 block text-[11px] font-medium">Catatan pemeriksaan</label>
-            <textarea
-              id="catatan"
-              name="catatan"
-              rows="3"
-              placeholder="Tulis catatan. Wajib diisi jika meminta perbaikan hasil."
-              class="w-full rounded-md border border-stone bg-paper px-4 py-3 text-xs placeholder:text-ink/70 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive"
-            >{{ old('catatan') }}</textarea>
+          <label for="catatan" class="mb-2 block text-[11px] font-medium">Catatan pemeriksaan</label>
+          <textarea
+            id="catatan"
+            name="catatan"
+            rows="3"
+            placeholder="Tulis catatan. Wajib diisi jika meminta perbaikan hasil."
+            class="w-full rounded-md border border-stone bg-paper px-4 py-3 text-xs placeholder:text-ink/70 focus:border-olive focus:outline-none focus:ring-1 focus:ring-olive"
+          >{{ old('catatan') }}</textarea>
 
-            <div class="mt-4 flex flex-col gap-3 sm:flex-row">
-              <button type="submit" name="aksi" value="perbaikan" class="rounded-md border border-stone bg-white px-6 py-3 text-left text-xs transition hover:bg-linen focus:outline-none focus-visible:ring-2 focus-visible:ring-moss sm:w-44">
-                Minta perbaikan
-              </button>
-              <button type="submit" name="aksi" value="sesuai" class="flex-1 rounded-md bg-olive px-6 py-3 text-left text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2">
-                Hasil sesuai, tagih pelunasan
-              </button>
-            </div>
-          </form>
-        @else
-          <p class="text-xs text-smoke">Pilih salah satu antrean hasil di atas untuk melakukan pemeriksaan.</p>
-        @endif
-      </section>
-
-      <section class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-kirim">
-        <h2 id="judul-kirim" class="font-serif text-2xl">Siap dikirim ke pelanggan</h2>
-
-        @if ($siapDikirim)
-          <p class="mt-4 inline-block rounded-md bg-leaf px-3 py-1.5 text-[11px] text-moss"><span aria-hidden="true">✓</span> Lunas</p>
-          <p class="mt-6 text-xs font-semibold">#{{ str_pad((string) $siapDikirim->id, 5, '0', STR_PAD_LEFT) }} · {{ $siapDikirim->nomor_invoice }}</p>
-          <p class="mt-3 text-xs leading-relaxed text-smoke">
-            {{ $siapDikirim->pelanggan->nama ?? '-' }} · {{ $siapDikirim->fotografer->nama ?? '-' }}<br />
-            {{ $siapDikirim->paketLayanan->nama_paket ?? '-' }} · Total Rp{{ number_format((float) $siapDikirim->total_harga, 0, ',', '.') }}
-          </p>
-          <p class="mt-5 border-t border-stone pt-5 text-xs leading-relaxed text-smoke">
-            Hasil telah diperiksa dan seluruh pembayaran sudah terverifikasi. Tautan dapat dikirim oleh admin kepada pelanggan.
-          </p>
-          <form action="{{ route('admin.hasil.kirim', $siapDikirim->id) }}" method="POST" class="mt-5">
-            @csrf
-            <button type="submit" class="w-full rounded-md bg-olive px-6 py-3 text-left text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2">
-              Kirim hasil ke pelanggan <span aria-hidden="true">→</span>
+          <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+            <button type="submit" name="aksi" value="perbaikan" class="rounded-md border border-stone bg-white px-6 py-3 text-left text-xs transition hover:bg-linen focus:outline-none focus-visible:ring-2 focus-visible:ring-moss sm:w-44">
+              Minta perbaikan
             </button>
-          </form>
-        @else
-          <p class="mt-5 text-xs leading-relaxed text-smoke">Belum ada pesanan berstatus lunas yang menunggu pengiriman tautan hasil ke pelanggan.</p>
-        @endif
-      </section>
-    </div>
+            <button type="submit" name="aksi" value="sesuai" class="flex-1 rounded-md bg-olive px-6 py-3 text-left text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2">
+              Hasil sesuai, tagih pelunasan
+            </button>
+          </div>
+        </form>
+      @else
+        <p class="text-xs text-smoke">Pilih salah satu antrean hasil di atas untuk melakukan pemeriksaan.</p>
+      @endif
+    </section>
 
     <!-- Alur Pengiriman Hasil -->
     <section class="rounded-lg bg-linen p-6" aria-labelledby="judul-alur">
@@ -195,9 +165,9 @@
         <li aria-hidden="true">→</li>
         <li>Tagih &amp; verifikasi pelunasan</li>
         <li aria-hidden="true">→</li>
-        <li>Kirim hasil ke pelanggan</li>
+        <li>Hasil otomatis terbuka ke pelanggan</li>
       </ol>
-      <p class="mt-4 text-[11px] text-smoke">Tautan hasil hanya ditampilkan ke pelanggan setelah pembayaran lunas dan admin mengirimkannya.</p>
+      <p class="mt-4 text-[11px] text-smoke">Tautan hasil otomatis ditampilkan ke pelanggan setelah pembayaran pelunasan diverifikasi oleh admin.</p>
     </section>
 
   </main>
