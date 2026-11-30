@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('pemesanan', function (Blueprint $table) {
-            //
+            if (! Schema::hasColumn('pemesanan', 'catatan_revisi_hasil')) {
+                $table->text('catatan_revisi_hasil')->nullable();
+            }
         });
     }
 
@@ -22,7 +24,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('pemesanan', function (Blueprint $table) {
-            //
+            if (Schema::hasColumn('pemesanan', 'catatan_revisi_hasil')) {
+                $table->dropColumn('catatan_revisi_hasil');
+            }
         });
     }
 };
