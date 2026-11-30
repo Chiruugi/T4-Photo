@@ -31,6 +31,13 @@ class PembayaranController extends Controller
                 ->where('status_pembayaran', 'terverifikasi')
                 ->isNotEmpty();
 
+        // Pelunasan hanya boleh diunggah setelah fotografer mengirim hasil & tidak sedang revisi
+        $hasilSiapDilunasi = ! empty($pemesanan->link_hasil) && empty($pemesanan->catatan_revisi_hasil);
+
+        if ($dpSudahTerverifikasi && ! $hasilSiapDilunasi) {
+            return back()->with('error', 'Tagihan pelunasan belum tersedia. Pelunasan baru dapat dibayarkan setelah fotografer mengirimkan hasil pemotretan.');
+        }
+
         $jenisPembayaran = $dpSudahTerverifikasi ? 'pelunasan' : 'dp';
         $labelJenis = $jenisPembayaran === 'dp' ? 'Tagihan DP' : 'Tagihan Pelunasan';
 
@@ -67,6 +74,8 @@ class PembayaranController extends Controller
             'tanggal_transfer'    => now(),
             'status_pembayaran'   => 'menunggu_verifikasi',
         ]);
+
+        
 
         return back()->with('success', "Bukti pembayaran {$labelJenis} berhasil dikirim dan sedang menunggu verifikasi admin.");
     }

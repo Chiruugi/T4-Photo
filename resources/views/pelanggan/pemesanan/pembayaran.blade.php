@@ -16,17 +16,25 @@
           ->where('status_pembayaran', 'terverifikasi')
           ->isNotEmpty();
 
+  // Pelunasan hanya dibuka setelah fotografer mengirim hasil & tidak sedang revisi
+  $hasilSiapDilunasi = ! empty($pemesanan->link_hasil) && empty($pemesanan->catatan_revisi_hasil);
+
   // Tentukan tipe tagihan aktif saat ini
   if ($isLunasAtauSelesai) {
       $tahapAktif = 'selesai';
       $nominalTagihan = 0;
       $judulTagihan = 'Pembayaran Lunas (Selesai)';
       $deskripsiTagihan = 'Seluruh tagihan DP dan pelunasan telah terverifikasi.';
-  } elseif ($dpSudahTerverifikasi) {
+  } elseif ($dpSudahTerverifikasi && $hasilSiapDilunasi) {
       $tahapAktif = 'pelunasan';
       $nominalTagihan = $pemesanan->pelunasan;
       $judulTagihan = 'Tagihan Pelunasan (Sisa Pembayaran)';
-      $deskripsiTagihan = 'Pembayaran DP telah terverifikasi. Silakan selesaikan pembayaran sisa pelunasan.';
+      $deskripsiTagihan = 'Hasil pemotretan sudah diunggah fotografer. Silakan selesaikan pembayaran sisa pelunasan.';
+  } elseif ($dpSudahTerverifikasi) {
+      $tahapAktif = 'menunggu_hasil';
+      $nominalTagihan = $pemesanan->pelunasan;
+      $judulTagihan = 'Menunggu Hasil Pemotretan';
+      $deskripsiTagihan = 'Pembayaran DP telah terverifikasi. Tagihan pelunasan akan dibuka setelah fotografer mengirimkan hasil pemotretan.';
   } else {
       $tahapAktif = 'dp';
       $nominalTagihan = $pemesanan->total_dp;
@@ -35,13 +43,14 @@
   }
 
   // Cek apakah sudah ada bukti untuk tahap aktif yang sedang menunggu verifikasi admin
-  $adaMenungguVerifikasi = ! $isLunasAtauSelesai && $pemesanan->transaksiPembayaran
-      ->where('jenis_pembayaran', $tahapAktif)
-      ->where('status_pembayaran', 'menunggu_verifikasi')
-      ->isNotEmpty();
+  $adaMenungguVerifikasi = in_array($tahapAktif, ['dp', 'pelunasan'], true)
+      && $pemesanan->transaksiPembayaran
+          ->where('jenis_pembayaran', $tahapAktif)
+          ->where('status_pembayaran', 'menunggu_verifikasi')
+          ->isNotEmpty();
 
   // Cek apakah bukti terakhir pada tahap aktif ditolak oleh admin (dan belum ada unggahan baru yang menunggu verifikasi)
-  $buktiDitolakTerakhir = (! $isLunasAtauSelesai && ! $adaMenungguVerifikasi)
+  $buktiDitolakTerakhir = (in_array($tahapAktif, ['dp', 'pelunasan'], true) && ! $adaMenungguVerifikasi)
       ? $pemesanan->transaksiPembayaran
           ->where('jenis_pembayaran', $tahapAktif)
           ->where('status_pembayaran', 'ditolak')
@@ -49,8 +58,8 @@
           ->first()
       : null;
 
-  // Kunci form upload jika sedang menunggu verifikasi admin ATAU pesanan sudah selesai/lunas
-  $uploadTerkunci = $adaMenungguVerifikasi || $isLunasAtauSelesai;
+  // Kunci form upload jika sedang menunggu verifikasi admin, menunggu hasil foto, ATAU pesanan sudah selesai/lunas
+  $uploadTerkunci = $adaMenungguVerifikasi || $isLunasAtauSelesai || $tahapAktif === 'menunggu_hasil';
 
   // Format nomor WA fotografer ke 62xxx
   $waRaw = preg_replace('/[^0-9]/', '', $pemesanan->fotografer->no_whatsapp ?? '');
@@ -90,7 +99,7 @@
     </div>
   @endif
 
-  {{-- Banner status khusus (Menunggu konfirmasi / Ditolak / Lunas & Selesai) --}}
+  {{-- Banner status khusus (Menunggu konfirmasi / Ditolak / Menunggu hasil / Lunas & Selesai) --}}
   @if ($pemesanan->status_booking === 'menunggu')
     <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stone bg-linen px-6 py-4 text-xs">
       <div>
@@ -112,6 +121,13 @@
       @if ($pemesanan->alasan_tolak)
         <p class="mt-1 text-[11px]">Alasan: {{ $pemesanan->alasan_tolak }}</p>
       @endif
+    </div>
+  @elseif ($tahapAktif === 'menunggu_hasil')
+    <div class="rounded-lg border border-moss/30 bg-linen px-6 py-4 text-xs">
+      <p class="font-semibold text-moss">Pembayaran DP terverifikasi · Menunggu hasil pemotretan</p>
+      <p class="mt-1 text-[11px] text-ink/80">
+        Jadwal sesi pemotretan Anda sudah terkunci. Form pembayaran dan unggah bukti <strong>Tagihan Pelunasan</strong> akan otomatis dibuka setelah fotografer mengirimkan hasil pemotretan.
+      </p>
     </div>
   @elseif ($isLunasAtauSelesai)
     <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-moss/40 bg-linen px-6 py-4 text-xs">
@@ -158,7 +174,13 @@
         <h2 class="font-serif text-xl">Rincian invoice</h2>
         @if ($pemesanan->status_booking === 'aktif' || $isLunasAtauSelesai)
           <span class="rounded-md px-2.5 py-1 text-[10px] font-medium {{ $isLunasAtauSelesai ? 'bg-moss/15 text-moss' : 'bg-linen text-ink' }}">
-            {{ $isLunasAtauSelesai ? 'Status: Lunas' : 'Aktif: ' . $judulTagihan }}
+            @if ($isLunasAtauSelesai)
+              Status: Lunas
+            @elseif ($tahapAktif === 'menunggu_hasil')
+              DP Terverifikasi · Menunggu Hasil
+            @else
+              Aktif: {{ $judulTagihan }}
+            @endif
           </span>
         @endif
       </div>
@@ -195,8 +217,10 @@
                 ✓ Sudah lunas &amp; terverifikasi
               @elseif ($adaMenungguVerifikasi && $tahapAktif === 'pelunasan')
                 Menunggu verifikasi admin
-              @elseif ($dpSudahTerverifikasi)
+              @elseif ($tahapAktif === 'pelunasan')
                 Tahap 2 · Tagihan aktif saat ini
+              @elseif ($dpSudahTerverifikasi)
+                Tahap 2 · Dibuka setelah fotografer mengirimkan hasil foto
               @else
                 Tahap 2 · Dibayarkan setelah DP terverifikasi
               @endif
@@ -212,7 +236,7 @@
   </section>
 
   @if (($pemesanan->status_booking === 'aktif' && ! $isLunasAtauSelesai) || $isLunasAtauSelesai)
-    @if (! $isLunasAtauSelesai)
+    @if (! $isLunasAtauSelesai && $tahapAktif !== 'menunggu_hasil')
       <!-- ============ PEMBAYARAN ============ -->
       <section class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-pembayaran">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -267,11 +291,19 @@
     <section class="rounded-lg border border-stone bg-white p-6" aria-labelledby="judul-kirim">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 id="judul-kirim" class="font-serif text-xl">
-          {{ $isLunasAtauSelesai ? 'Status bukti pembayaran' : 'Kirim bukti ' . strtolower($judulTagihan) }}
+          @if ($isLunasAtauSelesai)
+            Status bukti pembayaran
+          @elseif ($tahapAktif === 'menunggu_hasil')
+            Kirim bukti tagihan pelunasan
+          @else
+            Kirim bukti {{ strtolower($judulTagihan) }}
+          @endif
         </h2>
         <span class="rounded-full px-3 py-1 text-[10px] font-medium {{ $isLunasAtauSelesai ? 'bg-moss/15 text-moss' : ($adaMenungguVerifikasi ? 'bg-wheat/40 text-ink' : 'bg-linen text-ink') }}">
           @if ($isLunasAtauSelesai)
             Lunas &amp; Selesai
+          @elseif ($tahapAktif === 'menunggu_hasil')
+            Menunggu Hasil Foto
           @elseif ($adaMenungguVerifikasi)
             Menunggu Verifikasi Admin
           @else
@@ -283,6 +315,11 @@
       @if ($isLunasAtauSelesai)
         <div class="mt-3 rounded-md border border-moss/30 bg-linen px-4 py-3 text-[11px] text-ink/85">
           Pembayaran <strong class="font-semibold text-moss">DP</strong> dan <strong class="font-semibold text-moss">Pelunasan</strong> untuk pesanan ini telah selesai dan terverifikasi lunas. Unggah bukti pembayaran sudah ditutup.
+        </div>
+      @elseif ($tahapAktif === 'menunggu_hasil')
+        <div class="mt-3 rounded-md border border-stone bg-linen px-4 py-3 text-[11px] text-ink/85">
+          <p class="font-medium text-ink">Tagihan pelunasan belum dibuka.</p>
+          <p class="mt-1 text-ink/75">Form unggah bukti pelunasan akan otomatis terbuka setelah fotografer mengirimkan hasil pemotretan.</p>
         </div>
       @elseif ($adaMenungguVerifikasi)
         <div class="mt-3 rounded-md border border-stone bg-wheat/25 px-4 py-3 text-[11px] text-ink">
@@ -318,6 +355,8 @@
             <span aria-hidden="true">↑</span>
             @if ($isLunasAtauSelesai)
               <span>Pembayaran telah lunas &amp; selesai</span>
+            @elseif ($tahapAktif === 'menunggu_hasil')
+              <span>Unggahan terkunci hingga hasil foto dikirim</span>
             @elseif ($adaMenungguVerifikasi)
               <span>Unggahan terkunci selama proses verifikasi</span>
             @else
@@ -343,6 +382,8 @@
                   class="flex w-full items-center justify-between gap-2 rounded-md bg-olive px-4 py-3 text-left text-xs text-white transition hover:bg-moss focus:outline-none focus-visible:ring-2 focus-visible:ring-moss focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-stone disabled:text-ink/50 disabled:hover:bg-stone">
             @if ($isLunasAtauSelesai)
               <span>Pembayaran selesai</span>
+            @elseif ($tahapAktif === 'menunggu_hasil')
+              <span>Menunggu hasil foto</span>
             @elseif ($adaMenungguVerifikasi)
               <span>Menunggu verifikasi</span>
             @else
@@ -353,6 +394,8 @@
           <p class="mt-3 text-[10px] text-ink/70">
             @if ($isLunasAtauSelesai)
               Tombol unggah dinonaktifkan karena pesanan sudah selesai.
+            @elseif ($tahapAktif === 'menunggu_hasil')
+              Tombol unggah aktif setelah fotografer mengirimkan hasil pemotretan.
             @elseif ($adaMenungguVerifikasi)
               Tombol unggah aktif kembali jika bukti ditolak admin.
             @else
