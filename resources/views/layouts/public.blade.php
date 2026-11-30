@@ -93,7 +93,7 @@
   @yield('content')
 
   <!-- ============ FOOTER ============ -->
-  <footer class="bg-linen">
+  <footer class="... bg-paper ...">
     <div class="mx-auto grid max-w-[1120px] gap-10 px-6 py-12 md:grid-cols-[1fr_auto_auto] md:gap-24">
       <div>
         <p class="font-serif text-2xl text-olive">t4 photo.</p>

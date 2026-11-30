@@ -4,7 +4,39 @@
 @section('header_class', 'border-b border-stone bg-paper')
 
 @section('content')
-<main>
+<style>
+  .bg-anim .blob {
+    position: absolute;
+    z-index: -10;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: .55;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .bg-anim .blob-1 { width: 480px; height: 480px; top: -4%;  left: -120px;  background: #cfd9b6; animation: blobA 18s ease-in-out infinite; }
+  .bg-anim .blob-2 { width: 520px; height: 520px; top: 12%;  right: -140px; background: #e8dcc0; animation: blobB 22s ease-in-out infinite; }
+  .bg-anim .blob-3 { width: 480px; height: 480px; top: 50%;  left: -120px;  background: #bcc8a4; animation: blobC 26s ease-in-out infinite; }
+  .bg-anim .blob-4 { width: 500px; height: 500px; top: 68%;  right: -130px; background: #cfd9b6; animation: blobA 24s ease-in-out infinite; }
+
+  @keyframes blobA { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(120px,70px) scale(1.15); } }
+  @keyframes blobB { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-110px,60px) scale(1.2); } }
+  @keyframes blobC { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(90px,-70px) scale(1.1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-anim .blob { animation: none; }
+  }
+</style>
+
+<main class="bg-anim relative isolate overflow-hidden">
+  <span class="blob blob-1" aria-hidden="true"></span>
+  <span class="blob blob-2" aria-hidden="true"></span>
+  <span class="blob blob-3" aria-hidden="true"></span>
+  <span class="blob blob-4" aria-hidden="true"></span>
+
+  <section class="mx-auto max-w-[1120px] px-6 ...">
+    <h1>Cari fotografer</h1>
+
   <!-- ============ PROFIL ============ -->
   <section class="mx-auto max-w-[1120px] px-6 pb-14 pt-14">
     <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
@@ -69,7 +101,7 @@
   </section>
 
   <!-- ============ PAKET ============ -->
-  <section class="bg-linen">
+  <section>
     <div class="mx-auto max-w-[1120px] px-6 py-12">
       <h2 class="font-serif text-3xl">Pilih paket Anda</h2>
 
@@ -81,7 +113,13 @@
           @endphp
 
           <article class="flex flex-col overflow-hidden rounded-lg border border-stone bg-white sm:flex-row">
-            <div class="relative h-40 shrink-0 {{ $isHighlight ? 'bg-forest' : 'bg-stone' }} sm:h-auto sm:w-28">
+            <div class="relative h-40 shrink-0 overflow-hidden {{ $isHighlight ? 'bg-forest' : 'bg-stone' }} sm:h-auto sm:w-28">
+              @php $gambarPaket = $isHighlight ? 'paket-premium.png' : 'paket-standard.png'; @endphp
+              @if(file_exists(public_path('assets/images/' . $gambarPaket)))
+                <img src="{{ asset('assets/images/' . $gambarPaket) }}" alt="{{ $paket->nama_paket }}"
+                     class="absolute inset-0 h-full w-full object-cover" />
+              @endif
+
               <p class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-forest/70 to-transparent px-3 pb-3 pt-8 text-[8px] uppercase leading-snug text-white">
                 {!! $isHighlight ? 'CERITA LENGKAP,<br />TANPA TERLEWAT' : 'UNTUK MOMEN<br />PERSONAL' !!}
               </p>

@@ -17,8 +17,8 @@
 
   <!-- ============ PANEL GAMBAR (kiri) ============ -->
   <aside class="relative isolate hidden overflow-hidden bg-stone lg:block">
-    @if(file_exists(public_path('assets/images/auth.jpg')))
-      <img src="{{ asset('assets/images/auth.jpg') }}" alt="T4 Photo" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+    @if(file_exists(public_path('assets/images/auth.png')))
+      <img src="{{ asset('assets/images/auth.png') }}" alt="T4 Photo" class="absolute inset-0 -z-20 h-full w-full object-cover" />
     @endif
     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-deep/40 via-deep/10 to-deep/70"></div>
 
@@ -43,7 +43,7 @@
 
       <!-- Tab Daftar / Masuk -->
       <nav class="mt-8 flex gap-3" aria-label="Pilih halaman akun">
-        <a href="{{ route('register') }}" class="flex-1 rounded-md border border-stone bg-paper px-4 py-3 text-center text-xs hover:bg-linen">Daftar</a>
+        <a href="{{ route('register') }}" class="flex-1 rounded-md border border-stone bg-paper px-4 py-2.5 text-center text-xs hover:bg-linen">Daftar</a>
         <a href="{{ route('login') }}" class="flex-1 rounded-md bg-olive px-4 py-3 text-center text-xs text-white" aria-current="page">Masuk</a>
       </nav>
 

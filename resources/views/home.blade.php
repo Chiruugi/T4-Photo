@@ -7,13 +7,15 @@
   <!-- ============ HERO ============ -->
   <section class="relative isolate overflow-hidden bg-ink">
     <div class="absolute inset-0 -z-10 bg-stone">
-      @if(file_exists(public_path('assets/images/hero.jpg')))
-        <img src="{{ asset('assets/images/hero.jpg') }}" alt="Hero T4 Photo" class="h-full w-full object-cover" />
+      @if(file_exists(public_path('assets/images/hero.png')))
+        <img src="{{ asset('assets/images/hero.png') }}" alt="Hero T4 Photo"
+     class="h-full w-full object-cover"
+     style="object-position: center top;" />
       @endif
     </div>
     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink/80 via-ink/30 to-transparent"></div>
 
-    <div class="mx-auto flex min-h-[220px] max-w-[1120px] flex-col justify-center px-6 py-16 text-white md:min-h-[360px]">
+    <div class="mx-auto flex min-h-[220px] max-w-[1120px] flex-col justify-center px-6 py-16 text-white md:min-h-[480px]">
       <p class="mb-8 text-[10px] tracking-wider text-white/80">FOTOGRAFER PILIHAN, CERITA PILIHAN ANDA</p>
       <h1 class="font-serif text-5xl leading-tight md:text-6xl">
         Momen berlalu.<br />Kenangan tinggal.
@@ -24,9 +26,44 @@
     </div>
   </section>
 
+    <!-- ============ AREA BACKGROUND ANIMASI ============ -->
+  <style>
+  .bg-anim .blob {
+    position: absolute;
+    z-index: -10;
+    border-radius: 9999px;
+    filter: blur(70px);
+    opacity: .55;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .bg-anim .blob-1 { width: 480px; height: 480px; top: 2%;  left: -120px;  background: #cfd9b6; animation: blobA 18s ease-in-out infinite; }
+  .bg-anim .blob-2 { width: 540px; height: 540px; top: 18%; right: -150px; background: #e8dcc0; animation: blobB 22s ease-in-out infinite; }
+  .bg-anim .blob-3 { width: 500px; height: 500px; top: 38%; left: -130px;  background: #bcc8a4; animation: blobC 26s ease-in-out infinite; }
+  .bg-anim .blob-4 { width: 520px; height: 520px; top: 55%; right: -140px; background: #cfd9b6; animation: blobA 24s ease-in-out infinite; }
+  .bg-anim .blob-5 { width: 500px; height: 500px; top: 72%; left: -120px;  background: #e8dcc0; animation: blobB 28s ease-in-out infinite; }
+  .bg-anim .blob-6 { width: 480px; height: 480px; top: 88%; right: -130px; background: #bcc8a4; animation: blobC 30s ease-in-out infinite; }
+
+  @keyframes blobA { 0%,100% { transform: translate(0,0) scale(1); }    50% { transform: translate(120px,70px) scale(1.15); } }
+  @keyframes blobB { 0%,100% { transform: translate(0,0) scale(1); }    50% { transform: translate(-110px,60px) scale(1.2); } }
+  @keyframes blobC { 0%,100% { transform: translate(0,0) scale(1); }    50% { transform: translate(90px,-70px) scale(1.1); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-anim .blob { animation: none; }
+  }
+</style>
+
+  <div class="bg-anim relative isolate overflow-hidden">
+    <span class="blob blob-1" aria-hidden="true"></span>
+    <span class="blob blob-2" aria-hidden="true"></span>
+    <span class="blob blob-3" aria-hidden="true"></span>
+    <span class="blob blob-4" aria-hidden="true"></span>
+    <span class="blob blob-5" aria-hidden="true"></span>
+    <span class="blob blob-6" aria-hidden="true"></span>
+
   <!-- ============ FORM PENCARIAN ============ -->
   <section class="mx-auto max-w-[1120px] px-6 py-6">
-    <form class="grid items-center gap-4 rounded-lg bg-linen p-6 md:grid-cols-[1fr_1fr_auto] md:gap-8"
+    <form class="grid items-center gap-4 rounded-lg border border-stone bg-white p-6 shadow-sm md:grid-cols-[1fr_1fr_auto] md:gap-8"
           action="{{ route('katalog.index') }}"
           method="get">
       <label class="block border-b border-stone pb-2 md:border-b-0 md:border-r md:pb-0 md:pr-6">
@@ -92,7 +129,7 @@
     <h2 class="mt-3 font-serif text-3xl">Apa momen spesial Anda?</h2>
 
     <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-      @foreach(['Wisuda' => 'wisuda.jpg', 'Keluarga' => 'keluarga.jpg', 'Pernikahan' => 'pernikahan.jpg', 'Komersial' => 'komersial.jpg'] as $kategori => $gambar)
+      @foreach(['Wisuda' => 'wisuda.png', 'Keluarga' => 'keluarga.png', 'Pernikahan' => 'pernikahan.png', 'Komersial' => 'komersial.png'] as $kategori => $gambar)
         <a href="{{ route('katalog.index', ['layanan' => $kategori]) }}" class="group block">
           <div class="aspect-[4/5] overflow-hidden rounded-lg bg-stone">
             @if(file_exists(public_path('assets/images/' . $gambar)))
@@ -102,12 +139,12 @@
           <p class="mt-3 text-sm">{{ $kategori }}</p>
         </a>
       @endforeach
-    </div>
+            </div>
   </section>
 
   <!-- ============ FOTOGRAFER PILIHAN ============ -->
-  <section id="fotografer" class="bg-linen">
-    <div class="mx-auto max-w-[1120px] px-6 py-12">
+ <section id="fotografer">
+  <div class="mx-auto max-w-[1120px] px-6 py-12">
       <div class="flex items-end justify-between">
         <div>
           <p class="text-[10px] tracking-wider">KURASI T4 PHOTO</p>
@@ -178,12 +215,12 @@
         <h3 class="mt-4 text-sm font-medium">Lunasi &amp; terima hasil</h3>
         <p class="mt-2 text-[11px] leading-relaxed text-ink/70">Admin memeriksa hasil, menagih pelunasan, lalu mengirim tautan foto.</p>
       </li>
-    </ol>
+        </ol>
   </section>
 
   <!-- ============ TENTANG KAMI ============ -->
-  <section id="tentang" class="bg-linen">
-    <div class="mx-auto max-w-[1120px] px-6 py-14">
+ <section id="tentang">
+  <div class="mx-auto max-w-[1120px] px-6 py-14">
       <div class="grid gap-8 md:grid-cols-2">
         <div>
           <p class="text-[10px] tracking-wider">TENTANG KAMI</p>
@@ -249,9 +286,10 @@
             <span class="faq-minus">−</span><span class="faq-plus">+</span>
           </summary>
           <p class="mt-3 text-[11px] leading-relaxed text-ink/70">Fotografer mengunggah tautan Google Drive hasil foto ke sistem. Setelah hasil diperiksa admin dan pelunasan diverifikasi, tautan unduhan akan terbuka di halaman detail pesanan Anda.</p>
-        </details>
+                    </details>
       </div>
     </div>
   </section>
+  </div>{{-- tutup background beranda --}}
 </main>
 @endsection
