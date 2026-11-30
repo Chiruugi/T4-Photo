@@ -10,6 +10,10 @@ use Illuminate\Support\Str;
 
 class KatalogController extends Controller
 {
+    /**
+     * Memecah teks gabungan (mis. "Jakarta & Bandung", "Wisuda, Keluarga")
+     * menjadi daftar pilihan tunggal yang rapi dan unik.
+     */
     public static function ekstrakOpsiUnik(iterable $kumpulanTeks, array $opsiBawaan = []): array
     {
         return collect($opsiBawaan)
@@ -31,13 +35,11 @@ class KatalogController extends Controller
         $profilAktif = ProfilFotografer::whereHas('user', fn ($q) => $q->where('is_active', true))
             ->get(['lokasi_domisili', 'jenis_layanan']);
 
-        // Gabungkan kategori utama dengan isian layanan unik dari fotografer
         $listLayanan = self::ekstrakOpsiUnik(
             $profilAktif->pluck('jenis_layanan'),
             ['Wisuda', 'Keluarga', 'Pernikahan', 'Komersial']
         );
 
-        // Pecah "Kota & Kota" menjadi pilihan kota satuan
         $listDomisili = self::ekstrakOpsiUnik(
             $profilAktif->pluck('lokasi_domisili')
         );
@@ -65,7 +67,6 @@ class KatalogController extends Controller
             $profilAktif->pluck('lokasi_domisili')
         );
 
-        // Mendukung ?layanan=Wisuda (dari beranda) maupun ?layanan[]=Wisuda (dari sidebar katalog)
         $selectedLayanan = collect(Arr::wrap($request->input('layanan', [])))
             ->filter(fn ($val) => filled($val) && $val !== 'semua')
             ->values()
@@ -74,7 +75,6 @@ class KatalogController extends Controller
         $query = ProfilFotografer::with(['user', 'paketLayanan' => fn ($q) => $q->where('status_paket', 'aktif')])
             ->whereHas('user', fn ($q) => $q->where('is_active', true));
 
-        // Filter Jenis Layanan (cocokkan sebagian teks agar "Wisuda, Pernikahan" tetap terjaring)
         if (! empty($selectedLayanan)) {
             $query->where(function ($q) use ($selectedLayanan) {
                 foreach ($selectedLayanan as $layanan) {
@@ -83,13 +83,11 @@ class KatalogController extends Controller
             });
         }
 
-        // Filter Lokasi (cocokkan sebagian teks agar "Jakarta & Bandung" tetap terjaring)
         if ($request->filled('kota')) {
             $kota = trim((string) $request->kota);
             $query->where('lokasi_domisili', 'like', "%{$kota}%");
         }
 
-        // Pencarian nama fotografer
         if ($request->filled('q')) {
             $keyword = trim((string) $request->q);
             $query->whereHas('user', fn ($q) => $q->where('nama', 'like', "%{$keyword}%"));
@@ -105,5 +103,17 @@ class KatalogController extends Controller
             'selectedLayanan',
             'totalPaket'
         ));
+    }
+
+    public function show($id)
+    {
+        $fotografer = ProfilFotografer::with([
+            'user',
+            'paketLayanan' => fn ($q) => $q->where('status_paket', 'aktif')->orderBy('harga'),
+        ])
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->findOrFail($id);
+
+        return view('katalog.show', compact('fotografer'));
     }
 }
