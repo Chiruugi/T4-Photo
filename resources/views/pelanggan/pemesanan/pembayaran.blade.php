@@ -2,7 +2,7 @@
 
 @section('title', 'Detail & pembayaran — T4 Photo')
 @section('header_class', 'border-b border-stone bg-paper')
-
+@include('layouts.favicons')
 @section('content')
 @php
   // Cek status keseluruhan apakah sudah lunas atau selesai
